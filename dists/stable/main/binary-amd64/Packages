@@ -7,10 +7,10 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 8
 Filename: pool/main/aureon-archive-keyring_1.0.0_all.deb
 Size: 2312
-MD5sum: 6388cf79050239fd13ed8f062b4e6168
-SHA1: fa592aae1571fbdb6169149b98ea8af9e5f98921
-SHA256: 104e2f1e443643d5ce1f33003824d911533ff2db0c52d6f87b9872cdd0643e75
-SHA512: eb900b295f9d0f73adc028351e5dea8b56f9a884a5f16fb94213e2300d4719c37c1882a667b08a73353270fb150309c51fe38a301ab61fe430875d5214c256c3
+MD5sum: af95aef8b95169c6e598389c57bc7052
+SHA1: 4ce3a020b1f2e193b8bc2e04bd25e26cf9bd94a7
+SHA256: 01097bddec2fe800bb869a793342c4d7f7ab5677c48c9d370337bb5d215e5862
+SHA512: 8dcc7549b93502ad5ab9e3647d37e99042afa720f52092bca416cda8dc5a8865fdcd02d31b98713c2021452174a006a8e19feb16ef5f4ff3342cc1945d0277b7
 Homepage: https://canyonlakelabs.com/aureon
 Description: GnuPG keyring for the Aureon Linux package archive
  Installs the public key used to verify the signed Aureon APT repository.
@@ -24,11 +24,11 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 1
 Depends: linux-image-amd64, firmware-linux, network-manager, pipewire, wireplumber, pipewire-pulse, apparmor, ufw, flatpak, sudo, pkexec, ca-certificates, grub2-common
 Filename: pool/main/aureon-base_1.0.0_all.deb
-Size: 908
-MD5sum: a5bc799b8037875649c9cad59d34bac6
-SHA1: cd68eea9a4e15eb290f45857aec3373bb8f56509
-SHA256: ab7d6b945293f03b2031d6d6382ca7d328c1fa3b9d14bda0d3cc83eb2c88ee58
-SHA512: e4cbbe2e7f94a88525f89bc420553234e1e8d1f2fb5e8b5bc89465ad1ad667fc4cfc7644d79097050a04c4e2a40f0719da747be93b5cad265d24a13aba95a369
+Size: 912
+MD5sum: 434af01e765408320aaec9fb0cbd54cb
+SHA1: d01ec4eae45a4df030ac61c9b752052da6eb477a
+SHA256: 48ab3eaced261e05907ee97f9ba7c9301cd15d553c4414986831c790a12138dd
+SHA512: 4049e72f0f48df87b9baa45ec630a9a9ca31c20075b8ce19f5a62a359c8744996f2157464de76b3aafd5d102cbd4b74f4bb58f29f1b2283f17bb43861a225b9f
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux base system metapackage
  Part of Aureon Linux, an independent Debian-based distribution
@@ -44,10 +44,10 @@ Installed-Size: 1
 Depends: aureon-base, kde-plasma-desktop, plasma-workspace, sddm, kwin-wayland, plasma-nm, plasma-pa, dolphin, konsole, xdg-desktop-portal-kde, breeze
 Filename: pool/main/aureon-desktop_1.0.0_all.deb
 Size: 884
-MD5sum: d0457d8bc0c53e0b014feb6a3b4f78ae
-SHA1: 53613f5354eaf8a4351e54cfc372e1ffa8eaadda
-SHA256: df92c9cef3641122b1374bed1542808b82112498b3a3941b803078d587c3d2ed
-SHA512: fc9aea59a646cd827c2779a2f7bd9660427112eb032d3f5b9946a44616719b0f8a3f9ee3211cb1d51f9b971a45438e06b2df0dc0f37a07f51aee96b2220587c2
+MD5sum: 50ccd11819ef1da2e88a1798a5df27e2
+SHA1: 2a40f088a77ca520520aa4ef820781122e1b3f23
+SHA256: aa8bceb02294b8e445236bb056a2ed693a372fcb52d62d273eed92160dfa2185
+SHA512: e20132075ad2f6450f47a730ede5d2f5818e4d4a13eecd488ae2b5a06471e008f96028620433781087db51fc77e27e15b73017a45eaa9e3c33d509089a7cce9c
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux KDE Plasma desktop metapackage
  Part of Aureon Linux, an independent Debian-based distribution
@@ -85,10 +85,10 @@ Installed-Size: 1
 Depends: mangohud, gamemode, goverlay, vulkan-tools, mesa-vulkan-drivers, wine, lutris, obs-studio, dxvk, vkbasalt, libvkd3d1
 Filename: pool/main/aureon-gaming_1.0.0_all.deb
 Size: 888
-MD5sum: 43979c550ac74643fef71a89e82b4899
-SHA1: e2c699a7b23e1527dee60aefc9f264c9fc85f520
-SHA256: ff4863f883cbc4d12760e02ab2fc2ce8eb0f32db2a3233a5fd7abd70475516fc
-SHA512: a23e4f736fdfbee9993885873d7b3118db1397bbaad985ecd2d584b3cd9c90aae1afb4d898518a5f78fc1bc09373bc9e49eba4ace845d8a466f7d878eba627ae
+MD5sum: dbb85fcd8bbcdd21445fa692c4bea126
+SHA1: 14d868b2604d7641ac91feafb9ce7b3dfeca86ea
+SHA256: e0d6c5467e739717ec2ba32e86c3e6d21d96b0cf507cde19241c7ef66a0fee25
+SHA512: 06755829fa6b64efe1e81cf1710187920e8612089aa14ce78d058822154fc2cc973112374c473f85e18968bbf887d3439219f3ad83ef280cb0b6b76b412f530f
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux gaming stack metapackage
  Part of Aureon Linux, an independent Debian-based distribution
@@ -104,10 +104,10 @@ Installed-Size: 1
 Depends: aureon-base, plasma-desktop, kwin-x11, sddm
 Filename: pool/main/aureon-lowresource_1.0.0_all.deb
 Size: 844
-MD5sum: 8c502e379486f22e7973878fb5a408f4
-SHA1: c7393bee74b491b83159d8e67b40e9fd75177b63
-SHA256: d15867a9d669b64bc20068087fd6720d22fe73abcba560571c7c3d577a3b1b48
-SHA512: b582838eec42feecd76ce388b17da37ce78c5debf67580c39932708443a7c4736546a569bfaed0b3ebb647399475151ce282bbe0a792cdd607fbba7639a89b2e
+MD5sum: 7c4990f7498cbb10a5bd903c567bd57f
+SHA1: 1ccf034a63d9c25a6b3bdbc6b93f2a1f5075d162
+SHA256: ed62fac113d8a27d83408738595396670f0166c6c0e2e43bae4b83cd7094477a
+SHA512: 18920d0e557bd0d987c75166b641bbb365cc2b8fa720fd29267ffed3f79c09b447059ffadd1a0f0a552d32b85ac35387c4303ba15af668bda6a47f34648fcb72
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux low-resource profile metapackage
  Part of Aureon Linux, an independent Debian-based distribution
@@ -122,11 +122,11 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 1
 Depends: nvidia-driver, nvidia-smi, nvidia-settings
 Filename: pool/main/aureon-nvidia_1.0.0_all.deb
-Size: 856
-MD5sum: e314d3e0daeb49012869c1ae64152136
-SHA1: 2b3f69edbc72f135438f581336b04657119e0e35
-SHA256: 20830f2d6936148c914e2898d9c29fdd2ddaa180de6908521804f3e3cd34213f
-SHA512: 26679952d492cb214f01dc9beac73cb2093792592bb8577aa816228e2b494c2947290a1abb6b684c164a6a995d4b177e225e3c82a58bade3d67608e78ae5a7b1
+Size: 852
+MD5sum: 4189a1f68952a1102fd3338dc44ccd4c
+SHA1: cd0db4e0ee5a4b3e2a22b38493cc7b61d3c068c9
+SHA256: 400811ab2fe6dfe5eedbd57c81d852f2e720a7f4a52fbc753522f7d71f12bb7a
+SHA512: d43dbb7c0efd457bccff41281b34f19bf2760005c91f7c460a7e0e2b1186f29ef6953a10ee6cab92b0fa95d435bdd76898e5289cd9269f7ba0f617afe387806d
 Homepage: https://canyonlakelabs.com/aureon
 Description: NVIDIA proprietary driver metapackage (accepts the NVIDIA EULA)
  Part of Aureon Linux, an independent Debian-based distribution
@@ -141,11 +141,11 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 4
 Depends: aureon-archive-keyring
 Filename: pool/main/aureon-repo_1.0.0_all.deb
-Size: 1328
-MD5sum: 51543a516b3d6b820cf1f76ba52abaa7
-SHA1: faf1342ff168e4a8961d05da240d116f49b66045
-SHA256: bd122167be990fd66c412af61a8b50d0cc3e9bb668f18bec91e2671a83d59ca8
-SHA512: 9fe972350fe3f6c1397eb6b3f7d3c3bc1022e4174707a24864d46e6d1587e51c4b660842dc7c853b85cf2e8ed27d26845d05efc4b6e0883c376b32d07b78a2be
+Size: 1332
+MD5sum: a80af0a1806a3d94c50dd23e6c41e4fa
+SHA1: 7e1987c046075d7f67beb382bc81a8fa6ccf268f
+SHA256: 772f1a1352bda7745eea8b5f1578c7b35f645650d08ec77a1d1f215209052177
+SHA512: d5d7cf0f33a4d937aedf0f9e314820f4b1b145b6de0b7f1ab43eba681d9562e7479ad9a1e90300db8fda78ad10398f1dc89faae3acfe75bef160f81768484e56
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux package repository configuration
  Adds the signed Aureon APT repository and package pinning policy.

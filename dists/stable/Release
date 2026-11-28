@@ -1,25 +1,25 @@
 Architectures: amd64
 Codename: Cascade
 Components: main
-Date: Sat, 28 Nov 2026 04:04:23 +0000
+Date: Sat, 28 Nov 2026 06:47:30 +0000
 Description: Aureon Linux 1.0.0 (Cascade) package archive
 Label: Aureon Linux
 Origin: Aureon Linux
 Suite: stable
 Version: 1.0.0
 MD5Sum:
- 283b0f63267c8280713ef4ad383e07c6              222 Release
- b376db73b526dd9b99bb51501cd320dc            11123 main/binary-amd64/Packages
- 0dd50850467bbc2cfc2885c68e9a389c             3992 main/binary-amd64/Packages.gz
+ f583d02afc011ea9bf5b47541ec59273              222 Release
+ a242cf0e3723ec7c0f0395c7d30703d6            11123 main/binary-amd64/Packages
+ d3a3f0fe30d4283da7e9825791bcf170             3993 main/binary-amd64/Packages.gz
 SHA1:
- ce3c4b13397399789ffecc2c1d1eff4b50689dc1              222 Release
- a0396ff2e53c7feb0aac5c97cb163247fc34c39b            11123 main/binary-amd64/Packages
- 9776c767800b97a7f52a4540b6e846573af69652             3992 main/binary-amd64/Packages.gz
+ cf363ea19a52672ed0dcab99a6ed29cc3911bb8f              222 Release
+ a71767278e388f910c53633b5349c4759b9f3281            11123 main/binary-amd64/Packages
+ 3303689b5285d6abdaad9dcd4b555f61fa9ecd96             3993 main/binary-amd64/Packages.gz
 SHA256:
- 3215265bc3c2c5762f9e0f05bb502c6b9412ea048496264d77d1d76f36da5fa7              222 Release
- 5afffa8713c753a2f32831f4d1f7716f7c8266006b49b3d093bd1c906f9876a2            11123 main/binary-amd64/Packages
- d0b13076388e0bc01578ccd8cae67fcb515bef624cbba8a1008121add283542c             3992 main/binary-amd64/Packages.gz
+ e810d9cda94f1a758b4222185c22da5762c262254fe18fef587008ebb39bec7c              222 Release
+ 3b9ccab8629742647c05d8f894812c50cbb2bc6c224ee4ac4d8df5d873cb27af            11123 main/binary-amd64/Packages
+ 242e8349263a45421f4871ebf3664a2e09419b7c516b14d872344be90e763f2c             3993 main/binary-amd64/Packages.gz
 SHA512:
- 52d069bdc417aeb983c80daf92d8d02da690157acea2be93e9a322d5906f96fc53ca815eaa0c0cf9b420abe40ea1bc4faa873e1a2cfd669f0fbfef5c7047c0a5              222 Release
- 780c8ae124ccd342c2b577836577a771947e6293b62235df03a21f92383020efc50ca1022cab2c89c43b05c0652e74fd1db388e903814bb6694dd1cb6c14ebcd            11123 main/binary-amd64/Packages
- 3ae59649e76b58d7d27f70ec54a37afbdb74da2166790a74559cc239ff1b6c2d9f8054188d96ffc2782de26517a78570a3f784f1d1f8779fbf6a6923572f2a8e             3992 main/binary-amd64/Packages.gz
+ 2bb87e506523d054a531b26323949db1f4de208ae00a7e85d927f903f987bba1b9b8e62f4c2abf4bd9946f170dc04626abbd6a8cd6b38cea7f22537fd4de2c79              222 Release
+ be5f46a91cac4e8c8b6f16c5b470721600f1678d48899516fbfc4656f7190beac7ee6bfbc70d91a419585458b4efe62d5b46bb33f1a73d09216ae2e44d0b6ea0            11123 main/binary-amd64/Packages
+ 3e04d851ba9b4653a14ac1591928d05ea4b41aa08c4200099a534f3e5f53032a91390a72e8b56dbeeb193b06ea3f191b993a3b6447141d9f8c6ea89931414d6a             3993 main/binary-amd64/Packages.gz
