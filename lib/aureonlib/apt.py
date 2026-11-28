@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """APT integration for Aureon.
 
 Uses python3-apt when available (the normal case) and falls back to the

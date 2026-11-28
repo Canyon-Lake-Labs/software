@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Aureon Welcome Center — first-boot orientation, drivers, and setup."""
 from __future__ import annotations
 
@@ -536,7 +538,7 @@ class WelcomeWindow(QMainWindow):
         Aureon application suite.</p>
         <p><b>Publisher:</b> {PUBLISHER}<br>
         <b>Website:</b> <a href="https://canyonlakelabs.com/aureon">canyonlakelabs.com/aureon</a><br>
-        <b>Source:</b> <a href="https://github.com/Canyon-Lake-Labs/BaseOS">github.com/Canyon-Lake-Labs/BaseOS</a><br>
+        <b>Source:</b> <a href="https://github.com/Canyon-Lake-Labs/Aureon-Linux">github.com/Canyon-Lake-Labs/Aureon-Linux</a><br>
         <b>Support:</b> <a href="{SUPPORT_URL}">{SUPPORT_URL}</a></p>
         <p style="color:#8FA3B8">Aureon Linux is an independent distribution. It is not an
         official Debian, KDE, Valve, Bazzite, or Nobara product, and is not endorsed by those

@@ -10,7 +10,7 @@ Published by <a href="https://canyonlakelabs.com">Canyon Lake Labs</a>.</p>
 ---
 
 This repository contains every application Canyon Lake Labs writes for
-[Aureon Linux](https://github.com/Canyon-Lake-Labs/BaseOS): the Welcome Center,
+[Aureon Linux](https://github.com/Canyon-Lake-Labs/Aureon-Linux): the Welcome Center,
 Software Center, System Manager, Update Manager, Gaming Center, the `aureon`
 command line, the privileged helper they share, icons, themes, Debian packaging,
 and tests.
@@ -79,7 +79,7 @@ python3 -m pytest -q                      # 18 tests, incl. headless Qt
 Or use the same container the ISO uses:
 
 ```bash
-docker build -t aureon-test -f ../BaseOS/build/Dockerfile.builder ../BaseOS/build
+docker build -t aureon-test -f ../Aureon-Linux/build/Dockerfile.builder ../Aureon-Linux/build
 docker run --rm -v "$PWD":/software:ro -w /software \
   -e QT_QPA_PLATFORM=offscreen -e HOME=/tmp aureon-test \
   python3 -m pytest -q -p no:cacheprovider
@@ -113,7 +113,13 @@ All are `Architecture: all`; there are no compiled extensions.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The Aureon name and logo are trademarks of Canyon
-Lake Labs; see the BaseOS `TRADEMARK.md`. PySide6 (LGPLv3), Qt (LGPLv3), Debian,
-KDE, and Flatpak components retain their upstream licenses. No proprietary
-software is redistributed by this repository.
+Source-available under **The Canyon Lake Labs License, Version 2.0**
+(`LicenseRef-CLL-2.0`) — see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). It is
+**not** an open-source license. Commercial use, AI/ML use, public forks, and
+distribution of modified versions are prohibited. Unmodified redistribution is
+allowed only under section 3 of the license.
+
+PySide6 (LGPLv3), Qt (LGPLv3), Debian, KDE, and Flatpak components retain their
+upstream licenses and are not part of the Work. The Aureon name and logo are
+trademarks of Canyon Lake Labs. No proprietary third-party software is
+redistributed by this repository.

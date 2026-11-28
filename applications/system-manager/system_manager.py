@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Aureon System Manager — hardware, services, startup, updates, diagnostics."""
 from __future__ import annotations
 
@@ -54,6 +56,7 @@ class SystemManager(QMainWindow):
         self.timer.setInterval(2000)
         self.timer.timeout.connect(self.refresh_live)
         self.timer.start()
+        self.refresh_live()
 
     # ------------------------------------------------------------ overview
     def page_overview(self) -> QWidget:

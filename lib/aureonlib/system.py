@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Hardware and operating-system inspection for Aureon."""
 from __future__ import annotations
 

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Flatpak integration (optional; Flathub is never enabled silently)."""
 from __future__ import annotations
 

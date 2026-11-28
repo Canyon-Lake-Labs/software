@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Qt helpers shared by the Aureon desktop applications."""
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ QWidget {{
     background-color: #0A0F1A;
     color: #E6EDF3;
 }}
+QLabel {{ background: transparent; }}
 QMainWindow, QDialog {{ background-color: #0A0F1A; }}
 QFrame#Card {{
     background-color: #101A28;
@@ -144,7 +147,6 @@ def button(text: str, primary: bool = False, danger: bool = False) -> QPushButto
         b.setObjectName("Primary")
     if danger:
         b.setObjectName("Danger")
-    b.setCursor(b.cursor())
     return b
 
 

@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Aureon Software Center — browse, inspect, install, and remove software.
 
 APT and Flatpak are real backends; there is no invented package layer.
@@ -114,6 +116,7 @@ class SoftwareCenter(QMainWindow):
         self.remove_btn.clicked.connect(self.remove_selected)
         self.remove_btn.setEnabled(False)
         btns.addWidget(self.remove_btn)
+        self.install_btn.setEnabled(False)
         btns.addStretch(1)
         refresh = qt.button("Refresh package lists")
         refresh.clicked.connect(self.refresh_lists)
@@ -161,6 +164,8 @@ class SoftwareCenter(QMainWindow):
             self.results.addItem(item)
         self.result_count.setText(f"{len(matches)} package(s)")
         self.status.setText("Ready.")
+        if self.results.count():
+            self.results.setCurrentRow(0)
 
     def show_apt_details(self, item, _prev=None):
         if not item:

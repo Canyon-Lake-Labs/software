@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Small, dependency-free helpers shared by the Aureon tools."""
 from __future__ import annotations
 

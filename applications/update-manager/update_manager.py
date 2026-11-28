@@ -1,4 +1,6 @@
 #!/usr/bin/python3
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Aureon Update Manager — security updates, history, repositories, verification."""
 from __future__ import annotations
 

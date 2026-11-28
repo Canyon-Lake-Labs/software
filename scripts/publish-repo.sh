@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 # Build the signed APT repository tree for GitHub Pages.
 #   GNUPGHOME=/path/to/gnupg ./scripts/publish-repo.sh out/debs out/repo
 set -Eeuo pipefail

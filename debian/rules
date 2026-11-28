@@ -22,6 +22,8 @@ override_dh_auto_install:
 	install -Dm755 cli/aureon-helper debian/aureon-tools/usr/libexec/aureon-helper
 	install -d debian/aureon-tools/usr/share/doc/aureon-tools
 	cp README.md debian/aureon-tools/usr/share/doc/aureon-tools/README.md 2>/dev/null || true
+	install -m644 LICENSE debian/aureon-tools/usr/share/doc/aureon-tools/LICENSE
+	install -m644 NOTICE.md debian/aureon-tools/usr/share/doc/aureon-tools/NOTICE.md
 
 	install -d debian/aureon-welcome/usr/share/aureon/applications
 	install -m644 applications/welcome-center/welcome.py debian/aureon-welcome/usr/share/aureon/applications/

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Gaming stack detection, profiles, and launcher generation."""
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 # Build all Aureon .deb packages. Safe to run as an unprivileged user.
 #   ./packages/build-debs.sh [OUTPUT_DIR]
 set -Eeuo pipefail

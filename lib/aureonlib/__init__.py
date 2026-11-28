@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
 """Aureon Linux shared system library.
 
 Used by the aureon CLI and every Aureon desktop application.  The library is
@@ -15,8 +17,8 @@ DISTRO_DISPLAY = "1.0"
 DISTRO_CODENAME = "Cascade"
 PUBLISHER = "Canyon Lake Labs"
 HOMEPAGE = "https://canyonlakelabs.com/aureon"
-SUPPORT_URL = "https://github.com/Canyon-Lake-Labs/BaseOS/issues"
-DOCS_URL = "https://github.com/Canyon-Lake-Labs/BaseOS/tree/main/docs"
+SUPPORT_URL = "https://github.com/Canyon-Lake-Labs/Aureon-Linux/issues"
+DOCS_URL = "https://github.com/Canyon-Lake-Labs/Aureon-Linux/tree/main/docs"
 
 ACCENT = "#1FD1C7"
 GOLD = "#E8A33D"

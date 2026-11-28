@@ -1,25 +1,573 @@
-MIT License
+THE CANYON LAKE LABS LICENSE
+Version 2.0
+Last updated: November 27, 2026
 
-Copyright (c) 2026 Canyon Lake Labs
+Copyright (c) 2026 Canyon Lake Labs. All rights reserved except as expressly granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+SPDX-License-Identifier: LicenseRef-CLL-2.0
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+READ THIS FIRST
 
-The Aureon Linux name, logo, and "Cascade" codename are trademarks of Canyon
-Lake Labs. Application icons and artwork are additionally available under
-CC BY-SA 4.0.
+This is not an open source license. It is a source-available, all-rights-reserved
+license. It is not approved by the Open Source Initiative, and it does not give
+you the right to publish, distribute, or run a modified version of the Work. If
+you want to do something this license does not expressly permit, you must ask us
+first and get our permission in writing.
+
+This license applies only to the original material that Canyon Lake Labs owns and
+that is identified as CLL-licensed in NOTICE.md (the "Work"). It does not apply
+to Debian, KDE, or any other third-party component, or to any material under the
+GNU General Public License version 2 ("GPLv2") or another upstream license. Those
+components are governed only by their own licenses. See section 9.
+
+If you do not agree to every term of this license, do not use the Work, and
+delete every copy you have. By using, copying, modifying, or distributing the
+Work in any way, you accept every term of this license.
+
+
+1. DEFINITIONS
+
+"Work" means the original software, source code, object code, scripts, build
+files, documentation, text, art, data, prompts, models, model weights, and other
+material that Canyon Lake Labs owns and identifies as licensed under this
+license, including every part of it, whether large or small. "Work" does not
+include Third-Party Components (section 9).
+
+"Third-Party Component" means any material in or distributed with an Aureon
+Linux release that is not owned by Canyon Lake Labs, including Debian packages,
+the Linux kernel, KDE software, Mesa, PipeWire, NetworkManager, Calamares,
+Flatpak, and any other component carrying its own copyright or license notice.
+
+"Changed Version" means any material made by editing, adapting, translating,
+rewriting, porting, merging, linking, combining with, or otherwise building on
+the Work or any part of it. Training, tuning, distilling, compressing, or
+converting a model that is part of the Work also creates a Changed Version. A
+Changed Version is part of the Work for every purpose of this license.
+
+"Bundle" means any product, package, distribution, appliance, image, container,
+service, or project that contains the Work or a Changed Version, even if the
+Work is only a small part of it.
+
+"Distribute," "Share," and "Distribution" mean to give, send, post, upload,
+publish, host, mirror, link to, make available, or otherwise transfer the Work
+or a Changed Version to any other person or entity, in any form, whether or not
+you charge for it. Distribution includes providing the Work as part of a
+download, image, repository, marketplace listing, app store package, container
+registry, or documentation site.
+
+"Network Use" means enabling any other person or entity to access or use the
+Work, or a program containing the Work, over a network, even if no copy is
+transferred. Websites, web apps, APIs, back ends, game servers, bots, remote
+desktops, hosted desktops, virtual machines, CI systems, and software-as-a-service
+are all Network Use.
+
+"Complete Source" means the full, human-readable source of the exact Work you
+have, all build scripts, configuration, and dependencies needed to build it, and
+a copy of this license and NOTICE.md.
+
+"Commercial Use" means any use that is intended to produce, or that reasonably
+could produce, money or a business, professional, institutional, or governmental
+advantage, directly or indirectly. Commercial Use includes, without limitation:
+
+  (a) use by or for any company, partnership, sole proprietorship, nonprofit,
+      school, university, government body, or other organization, including
+      internal use, evaluation, prototyping, development, testing, CI, training,
+      and demonstration;
+
+  (b) use by any contractor, consultant, or freelancer in connection with
+      client work;
+
+  (c) inclusion in, or use to develop, any product or service that is sold,
+      licensed, subscribed to, ad-supported, sponsored, or otherwise monetized;
+
+  (d) use in advertising, marketing, sales, recruiting, or investor materials;
+
+  (e) use to provide services to third parties, paid or unpaid;
+
+  (f) use in a paid or sponsored course, book, or event.
+
+Personal, non-commercial use by an individual human being, at home, for hobby,
+study, or tinkering, with no entity involved and no money changing hands, is not
+Commercial Use.
+
+"Personal Use" means use by one individual human being for that individual's own
+private, non-commercial purposes, on devices that individual owns or controls,
+with no other person or entity deriving any benefit from the use.
+
+"AI Use" means using the Work, or any part of it, or any output of the Work, to
+develop, train, pre-train, fine-tune, align, distill, evaluate, benchmark, test,
+red-team, rank, score, compress, convert, or improve any machine-learning model,
+neural network, or other automated decision system. AI Use also includes:
+
+  (a) including the Work in any dataset, corpus, embedding database, vector
+      store, retrieval system, or search index used for any of those purposes;
+
+  (b) feeding the Work into any chatbot, coding assistant, agent, copilot, or
+      other automated system that learns from, indexes, or reproduces it;
+
+  (c) using the Work to generate synthetic data, training data, or model
+      weights;
+
+  (d) permitting any bot, scraper, crawler, or automated agent to collect the
+      Work for any of those purposes.
+
+"Sanctioned Party" means any person or entity that is the target of trade
+sanctions, export controls, or asset freezes imposed by the United States, the
+European Union, the United Kingdom, or the United Nations.
+
+"You" means the individual or entity using the Work. If you use the Work for or
+on behalf of an entity, "you" includes that entity, and you represent that you
+have authority to bind it.
+
+"We," "us," "our," and "the Licensor" mean Canyon Lake Labs.
+
+
+2. WHAT YOU MAY DO
+
+Only if you comply with every term of this license, you may:
+
+  (a) Run and study the Work for Personal Use.
+
+  (b) Distribute the Work, unmodified and in its entirety, for free, provided
+      every condition in section 3 is met.
+
+  (c) Make a Changed Version for Personal Use, provided the Changed Version
+      stays on devices you own or control and is never Distributed, published,
+      hosted, made available over a network, or described in enough detail for
+      another person to recreate it.
+
+Nothing else is permitted. No right is granted by implication, estoppel,
+exhaustion, or otherwise. Any use not expressly listed in this section 2
+requires our prior written permission.
+
+
+3. CONDITIONS ON DISTRIBUTION
+
+If you Distribute the Work, all of the following must be true:
+
+  (a) It is unmodified. What you Distribute must be byte-for-byte the Work you
+      received, except that you may add a separate plain-text file containing
+      the attribution required by this section. You may not edit, patch, strip,
+      rebrand, translate, or reconfigure the Work.
+
+  (b) It is complete. You must include the Complete Source, at no charge, in the
+      same Distribution or at a stable, free, no-account download location
+      identified in the Distribution.
+
+  (c) It is free. You may not charge any fee, accept any payment, require any
+      purchase, subscription, account, registration, donation, or other
+      consideration, or include the Work in anything that does.
+
+  (d) Credit is kept. You must keep every copyright, attribution, license, and
+      provenance notice intact, state that the Work is Copyright (c) 2026
+      Canyon Lake Labs and licensed under the Canyon Lake Labs License version
+      2.0, and include the full text of this license.
+
+  (e) No endorsement. You may not state or imply that Canyon Lake Labs endorses,
+      sponsors, certifies, or approves you, your Distribution, or your use.
+
+  (f) No added terms. You may not add or impose any term, condition, fee, EULA,
+      click-through, license key, account, DRM, telemetry requirement, region
+      restriction, or technical measure that restricts any right this license
+      grants or that adds any obligation not in this license.
+
+  (g) No AI. You may not Distribute the Work in any form that permits, enables,
+      or is intended for AI Use.
+
+  (h) Records. You must keep accurate records of every Distribution (recipient,
+      date, version, and channel) for at least three years and provide them to
+      us within ten days of a written request.
+
+  (i) Third-party compliance. You must comply with every license that applies to
+      Third-Party Components, including GPLv2. See section 9.
+
+
+4. NETWORK USE
+
+You may permit Network Use of the unmodified Work only if all of the following
+are true:
+
+  (a) The Network Use is not Commercial Use.
+
+  (b) Every user can see this license and our attribution before or while using
+      the Work.
+
+  (c) Every user can download the Complete Source of the exact version being
+      used, free of charge, without an account, from the same place the user
+      reaches the service.
+
+  (d) No Changed Version is involved.
+
+You may never permit Network Use of a Changed Version, a Bundle, or any Work
+combined with other material, for any reason, for any number of users, and
+whether or not you charge for it.
+
+
+5. PROHIBITED USES
+
+You may not, and may not permit or assist any other person or entity to:
+
+  (a) use the Work for Commercial Use;
+
+  (b) Distribute, publish, host, or make available a Changed Version, a patch, a
+      diff, a Bundle, or a description detailed enough to recreate any of them;
+
+  (c) use the Work for AI Use;
+
+  (d) let any bot, scraper, crawler, or automated agent collect the Work, or
+      bypass any technical measure that restricts collection;
+
+  (e) reverse engineer, decompile, disassemble, decrypt, probe, instrument,
+      fuzz, or otherwise attempt to derive source code, models, weights,
+      prompts, keys, or other materials that we did not provide to you, except
+      to the limited extent a right to do so cannot lawfully be waived;
+
+  (f) circumvent, disable, or interfere with any limit on access or use;
+
+  (g) remove, hide, alter, or obscure any notice, credit, watermark, identifier,
+      or provenance marker;
+
+  (h) publish, or authorize anyone else to publish, benchmark results,
+      performance comparisons, compatibility claims, security assessments, or
+      reviews of the Work without our prior written consent, except that you may
+      (i) report a security issue privately to us, and (ii) make a truthful
+      statement that applicable law requires you to make;
+
+  (i) use the names "Canyon Lake Labs," "Aureon Linux," "Aureon," or our logos
+      or product look and feel as the name, brand, or identifier of anything,
+      except for honest attribution as required by section 3;
+
+  (j) use the Work to develop, train, or improve any product, service, or
+      technology that competes with the Work or with any other Canyon Lake Labs
+      product, or to create a clean-room or API-compatible reimplementation of
+      the Work;
+
+  (k) use the Work to break any law, infringe any right, deceive any person,
+      cause harm, or violate the privacy or publicity rights of any person;
+
+  (l) use the Work in or for weapons, weapons development, military or
+      paramilitary operations, surveillance, biometric identification, facial
+      recognition, predictive policing, law-enforcement operations, immigration
+      enforcement, detention, medical diagnosis or treatment, autonomous
+      vehicles, or critical infrastructure control;
+
+  (m) provide the Work to any Sanctioned Party, or use it in violation of any
+      export-control, sanctions, or anti-boycott law;
+
+  (n) sublicense, assign, sell, rent, lease, lend, transfer, or otherwise deal
+      in the Work or any right in it, except as expressly permitted by section
+      3;
+
+  (o) represent that the Work is open source, OSI-approved, or licensed under
+      any license other than this one, or remove or replace this license;
+
+  (p) use the Work to assert, support, or prepare any patent or intellectual
+      property claim against us or any of our affiliates, licensees, or
+      customers;
+
+  (q) provide the Work to any person or entity that you know, or reasonably
+      should know, intends to do any of the things listed in this section.
+
+
+6. AI USE IS PROHIBITED
+
+AI Use is prohibited in every form, for every purpose, and by every person and
+entity, including research, evaluation, benchmarking, dataset creation, model
+training, and code-assistant suggestions. There is no research exception and no
+non-commercial AI exception. If you are unsure whether an activity is AI Use,
+treat it as AI Use and ask us in writing.
+
+Nothing in this license grants any right to use any output of the Work for AI
+Use. If you operate a platform that indexes, mirrors, or trains on public
+repositories, you may not index, mirror, cache, or train on the Work, and you
+must honor this license and any machine-readable exclusion we publish.
+
+
+7. NO COMMERCIAL USE
+
+Commercial Use is prohibited in every form. This applies to every part of the
+Work, every use, and every size of organization. Evaluating the Work for a
+possible commercial use is itself Commercial Use. If you believe your use might
+be commercial, it is commercial unless we tell you otherwise in writing.
+
+We may grant commercial permission in a separate written agreement, for a
+specific use only, with conditions and fees we choose, and we may refuse for any
+reason.
+
+
+8. NO PUBLIC DERIVATIVES
+
+The only permission to modify the Work is section 2(c), and it is strictly
+private. You may not publish, Distribute, host, or run over a network a Changed
+Version or a Bundle. You may not publish a fork, a patch, a diff, a pull
+request, a screenshot of modified source, or a description that would let
+another person recreate your changes.
+
+If you want to build something public on top of the Work, you must ask us first.
+If we agree, the resulting project must be released under this license, must
+identify the Work and our contribution, and must satisfy any additional
+conditions we impose in writing.
+
+
+9. THIRD-PARTY COMPONENTS AND GPLv2
+
+Aureon Linux is distributed together with Third-Party Components, including
+Debian packages, the Linux kernel, KDE software, Mesa, PipeWire, NetworkManager,
+Calamares, and Flatpak, which are licensed under GPLv2, LGPL, MIT, BSD, and other
+licenses. Those components are separate programs and are not part of the Work
+licensed under this license.
+
+  (a) This license does not apply to any Third-Party Component, does not grant
+      any right in it, and does not impose any restriction on it.
+
+  (b) Every Third-Party Component is governed exclusively by its own license and
+      notices. Your rights in those components come from those licenses, not
+      from us.
+
+  (c) Nothing in this license limits, conditions, or restricts any right you
+      have under GPLv2 or any other third-party license, including the right to
+      use, modify, and redistribute those components, and the right to charge
+      for distributing them.
+
+  (d) If this license conflicts with the license of a Third-Party Component as
+      to that component, the Third-Party Component's license controls for that
+      component.
+
+  (e) When you Distribute an Aureon Linux release, you must comply with the
+      licenses of the Third-Party Components, including providing corresponding
+      source and license texts where required.
+
+  (f) The Work and the Third-Party Components are aggregated as separate
+      programs. This license does not apply to the combined distribution as a
+      whole, and no term of this license may be enforced against any person with
+      respect to a Third-Party Component.
+
+  (g) "Debian," "KDE," "Linux," and other third-party names are the names of
+      separate projects. Canyon Lake Labs is not affiliated with, endorsed by, or
+      sponsored by those projects. See TRADEMARK.md.
+
+
+10. OWNERSHIP
+
+The Work is licensed, not sold. Canyon Lake Labs retains all right, title, and
+interest in the Work, including all copyright, trademark, patent, and other
+intellectual-property rights, and retains every right not expressly granted.
+
+If you create a Changed Version, you assign to us, to the maximum extent
+permitted by law, all right, title, and interest in the Changed Version and in
+any derivative of the Work that it contains. To the extent any of your
+pre-existing or independently created material is incorporated in a Changed
+Version, you grant us a perpetual, irrevocable, worldwide, royalty-free,
+sublicensable license to use, reproduce, modify, distribute, and exploit that
+material as part of the Changed Version.
+
+If you send us ideas, suggestions, bug reports, or feedback, you grant us a
+perpetual, irrevocable, worldwide, royalty-free license to use them for any
+purpose, with no credit and no payment.
+
+Nothing in this license transfers any ownership to you, and no course of dealing,
+tolerance, or silence grants any additional permission.
+
+
+11. CONTRIBUTIONS
+
+We do not accept contributions to the Work. A pull request, patch, or suggestion
+is not a contribution and creates no relationship between us. If you send one,
+you grant us the license in section 10 and agree that we may use, reject, or
+ignore it without obligation. Do not send confidential information.
+
+
+12. TERM AND TERMINATION
+
+This license begins when you first use the Work and continues only while you
+comply with every term.
+
+If you breach any term, every permission granted to you ends immediately and
+automatically, with no notice from us and no cure period. You must immediately
+stop all use, delete every copy and Changed Version (including backups, caches,
+build artifacts, and images), and, within ten days of our written request,
+certify the deletion in writing signed by you or an authorized officer.
+
+We may reinstate your permission only by a written notice that expressly says
+we are reinstating it. We may impose conditions and may refuse for any reason.
+Reinstatement is never automatic.
+
+A person who received an unmodified copy from you while you were compliant keeps
+their own permission from us, for as long as they comply.
+
+We may stop offering the Work at any time, and we may release future versions
+under different terms. A version you received while compliant stays under the
+terms that applied when you received it, for as long as you comply.
+
+Sections 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, and 20 survive
+termination.
+
+
+13. COMPLIANCE VERIFICATION
+
+Within ten days of a written request, you must provide a written certification,
+signed by you or an authorized officer, stating whether you are complying with
+this license and describing every use and Distribution of the Work. You must
+keep the records required by section 3(h) and any other records reasonably
+necessary to show compliance, and make them available to us on request. This
+section does not require you to disclose unrelated confidential information, but
+you may not withhold information about the Work on that basis.
+
+
+14. REMEDIES
+
+You agree that a breach may cause harm that money cannot repair, and that we may
+seek injunctive relief and specific performance in any court of competent
+jurisdiction without posting a bond, in addition to every other remedy.
+
+We may recover actual damages, the profits you made from the breach, statutory
+damages where available, and our reasonable attorneys' fees, costs, and expert
+fees. We may pursue any remedy at law or in equity, in any combination, and we
+do not waive any remedy by pursuing another.
+
+If you breach, you also forfeit every permission in this license and must pay
+our costs of enforcing it.
+
+
+15. DISCLAIMER OF WARRANTY
+
+THE WORK IS PROVIDED "AS IS" AND "AS AVAILABLE," WITH ALL FAULTS AND WITHOUT
+WARRANTY OF ANY KIND. TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE DISCLAIM ALL
+WARRANTIES, EXPRESS, IMPLIED, STATUTORY, AND OTHERWISE, INCLUDING ANY WARRANTY
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE,
+NON-INFRINGEMENT, ACCURACY, SECURITY, QUIET ENJOYMENT, OR UNINTERRUPTED
+OPERATION. WE DO NOT WARRANT THAT THE WORK WILL BE ERROR-FREE, SECURE, OR
+SUITABLE FOR ANY PURPOSE.
+
+Some jurisdictions do not allow the exclusion of certain warranties. In those
+jurisdictions, the exclusions apply only to the maximum extent permitted by law.
+
+
+16. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE ARE NOT LIABLE FOR ANY DIRECT,
+INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR
+FOR ANY LOSS OF DATA, PROFITS, REVENUE, GOODWILL, OR BUSINESS OPPORTUNITY,
+ARISING OUT OF OR RELATING TO THE WORK OR THIS LICENSE, EVEN IF WE WERE ADVISED
+OF THE POSSIBILITY. OUR TOTAL AGGREGATE LIABILITY UNDER THIS LICENSE IS ZERO
+UNITED STATES DOLLARS (US$0.00).
+
+Some jurisdictions do not allow these limits. In those jurisdictions, the
+limits apply only to the maximum extent permitted by law. Nothing in this
+license limits liability that cannot lawfully be limited.
+
+
+17. INDEMNITY
+
+You will defend, indemnify, and hold harmless Canyon Lake Labs and its officers,
+directors, employees, agents, and affiliates from and against every claim, loss,
+liability, damage, cost, and expense (including reasonable attorneys' fees)
+arising out of or relating to (a) your use or Distribution of the Work, (b) your
+breach of this license, or (c) your violation of any law or third-party right.
+We may control the defense of any matter covered by this section, and you will
+cooperate.
+
+
+18. EXPORT CONTROL, SANCTIONS, AND GOVERNMENT USE
+
+You may not use, export, re-export, or transfer the Work except as authorized by
+United States law and the laws of the jurisdiction where you obtained it. You
+represent that you are not a Sanctioned Party and are not located in, or
+ordinarily resident in, a country subject to comprehensive United States
+sanctions.
+
+The Work is a commercial item and is provided to United States government end
+users only with the rights granted in this license. No additional or different
+rights are granted under FAR, DFARS, or any other government procurement
+regulation.
+
+
+19. DISPUTE RESOLUTION
+
+This license is governed by the laws of the State of Texas, without regard to
+conflict-of-laws rules. Before filing any claim, you must give us written notice
+and 30 days to resolve it informally.
+
+Except for our right to seek injunctive or other equitable relief in court, any
+dispute arising out of or relating to this license or the Work will be resolved
+by final, binding arbitration administered by the American Arbitration
+Association in Comal County, Texas, under its commercial rules, before one
+arbitrator. The arbitrator may award any relief a court could, except that
+punitive damages are excluded to the maximum extent permitted by law. Judgment
+on the award may be entered in any court of competent jurisdiction.
+
+To the maximum extent permitted by law, each party waives any right to
+participate in a class, collective, or representative action, and any claim must
+be brought individually. If this waiver is unenforceable as to a claim, that
+claim is severed and the remainder of this section applies.
+
+
+20. GENERAL
+
+Entire agreement. This license and NOTICE.md are the entire agreement about the
+Work and supersede every prior or contemporaneous statement, whether written or
+oral.
+
+Severability. If a provision is held unenforceable, it will be modified only as
+much as necessary to make it enforceable, and the rest of this license remains
+in force. If it cannot be modified, it is severed and the rest remains in force.
+
+No waiver. Our failure or delay in enforcing a term is not a waiver of it or of
+any other term.
+
+No third-party beneficiaries. This license gives no rights to anyone other than
+you and us.
+
+Assignment. You may not assign or transfer this license or any right under it,
+by operation of law or otherwise, without our prior written consent. Any
+attempted assignment is void. We may assign freely.
+
+Headings. Headings are for convenience only and do not affect interpretation.
+
+Interpretation. "Including" means "including without limitation." The singular
+includes the plural and vice versa. A reference to a statute includes its
+successors and amendments.
+
+Language. The English version of this license controls. Translations are for
+convenience only.
+
+Counterparts. This license may be accepted and signed electronically, and an
+electronic copy has the same effect as an original.
+
+Questions and permission requests: support@canyonlakelabs.com
+
+
+----------------------------------------------------------------------
+PLAIN-LANGUAGE SUMMARY
+This summary is not part of the license and has no legal effect. If it
+conflicts with the text above, the text above controls.
+
+  You may read, run, and study the Work for free, at home, for personal use.
+
+  You may pass on an exact, unmodified copy for free, with the full source, this
+  license, and our credit attached.
+
+  If you host it for other people, it must be the unmodified Work, it must be
+  free, they must see this license, and they must be able to download the exact
+  source.
+
+  You may modify it only for yourself, on your own devices. You may not share,
+  publish, or host your changes, and that includes patches and detailed
+  descriptions.
+
+  You may not use it for work, business, school, government, or any organization.
+
+  You may not use it for AI, machine learning, datasets, or training of any kind.
+
+  You may not reverse engineer it, rename it, relicense it, sell it, benchmark
+  it, or build a competing product from it.
+
+  Debian, KDE, and other third-party parts keep their own licenses (GPLv2 and
+  others). Those licenses win for those parts, and you must follow them.
+
+  If you break any rule, your permission ends immediately, with no cure period,
+  and you must delete every copy.
+
+  If you want to do anything else, ask first: support@canyonlakelabs.com
+----------------------------------------------------------------------
