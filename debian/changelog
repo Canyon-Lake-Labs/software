@@ -1,6 +1,6 @@
-aureon-software (1.2.1) unstable; urgency=medium
+aureon-software (1.2.2) unstable; urgency=medium
 
-  * Aureon 1.2.1 "Aurora" maintenance release.
+  * Aureon 1.2.2 "Aurora" visual identity release.
   * Plain Fastfetch ASCII identity and update-server configuration.
   * New Control Center, Laptop Manager, Hardware Center, Performance Tuner,
     Network Manager, Backup, Recovery, System Cleaner, and Terminal apps.
