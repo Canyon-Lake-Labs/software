@@ -1,0 +1,62 @@
+Source: aureon-software
+Section: utils
+Priority: optional
+Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://canyonlakelabs.com/aureon
+Rules-Requires-Root: no
+Vcs-Git: https://github.com/Canyon-Lake-Labs/software.git
+Vcs-Browser: https://github.com/Canyon-Lake-Labs/software
+
+Package: aureon-tools
+Architecture: all
+Depends: python3 (>= 3.11), python3-apt, python3-psutil, pkexec, ${misc:Depends}
+Suggests: flatpak, konsole
+Description: Aureon Linux command line and shared system library
+ Provides the `aureon` command, the shared aureonlib Python module, and the
+ fixed privileged helper used by the graphical Aureon applications.
+
+Package: aureon-welcome
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, ${misc:Depends}
+Description: Aureon Linux Welcome Center
+ First-login orientation, driver detection, recommended software, gaming
+ setup, appearance options, updates, and documentation links.
+
+Package: aureon-software-center
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, ${misc:Depends}
+Recommends: flatpak
+Description: Aureon Software Center
+ Browse and search Debian APT packages and optional Flatpak applications,
+ inspect versions, licenses, and sources, then install or remove them.
+
+Package: aureon-system-manager
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, python3-psutil, pciutils, ${misc:Depends}
+Description: Aureon System Manager
+ Hardware inventory, live resource usage, storage, system services, startup
+ applications, update status, and guided troubleshooting.
+
+Package: aureon-update-manager
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, ${misc:Depends}
+Description: Aureon Update Manager
+ Checks for and installs system updates, presents security updates, reads
+ APT history, lists repositories, verifies package state, and documents
+ rollback options.
+
+Package: aureon-gaming-center
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, ${misc:Depends}
+Recommends: mangohud, gamemode, vulkan-tools, lutris, wine
+Description: Aureon Gaming Center
+ Detects and installs the gaming stack, manages performance profiles,
+ inspects GPU drivers, runs Vulkan diagnostics, explains Proton, and
+ launches Gaming Mode without altering the KDE desktop.

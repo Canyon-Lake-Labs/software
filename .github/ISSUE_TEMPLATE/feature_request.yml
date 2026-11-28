@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement to the Aureon application suite
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is difficult or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How should it work? Which backend would it use?
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: This uses APT/Flatpak or another established backend (not an invented one).
+        - label: Any privileged action can be expressed through a fixed helper action.
+        - label: I can help implement or test this.

@@ -1,0 +1,61 @@
+#!/usr/bin/make -f
+# Aureon software suite packaging. Files are installed directly into the
+# binary package trees; there is no compiled extension and no Python wheel.
+export PYTHONPATH := $(CURDIR)/lib
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	# Nothing to configure.
+
+override_dh_auto_build:
+	# Pure Python source; syntax is validated by the test suite.
+
+override_dh_auto_test:
+	# Tests run in CI with a PySide6/Qt environment; see tests/.
+
+override_dh_auto_install:
+	install -d debian/aureon-tools/usr/lib/python3/dist-packages/aureonlib
+	install -m644 lib/aureonlib/*.py debian/aureon-tools/usr/lib/python3/dist-packages/aureonlib/
+	install -Dm755 cli/aureon debian/aureon-tools/usr/bin/aureon
+	install -Dm755 cli/aureon-helper debian/aureon-tools/usr/libexec/aureon-helper
+	install -d debian/aureon-tools/usr/share/doc/aureon-tools
+	cp README.md debian/aureon-tools/usr/share/doc/aureon-tools/README.md 2>/dev/null || true
+
+	install -d debian/aureon-welcome/usr/share/aureon/applications
+	install -m644 applications/welcome-center/welcome.py debian/aureon-welcome/usr/share/aureon/applications/
+	install -Dm755 applications/welcome-center/aureon-welcome debian/aureon-welcome/usr/bin/aureon-welcome
+	install -Dm644 applications/welcome-center/aureon-welcome.desktop debian/aureon-welcome/usr/share/applications/aureon-welcome.desktop
+	install -Dm644 applications/welcome-center/aureon-welcome-autostart.desktop debian/aureon-welcome/etc/xdg/autostart/aureon-welcome.desktop
+
+	install -d debian/aureon-software-center/usr/share/aureon/applications
+	install -m644 applications/software-center/software.py debian/aureon-software-center/usr/share/aureon/applications/
+	install -Dm755 applications/software-center/aureon-software debian/aureon-software-center/usr/bin/aureon-software
+	install -Dm644 applications/software-center/aureon-software.desktop debian/aureon-software-center/usr/share/applications/aureon-software.desktop
+
+	install -d debian/aureon-system-manager/usr/share/aureon/applications
+	install -m644 applications/system-manager/system_manager.py debian/aureon-system-manager/usr/share/aureon/applications/
+	install -Dm755 applications/system-manager/aureon-system debian/aureon-system-manager/usr/bin/aureon-system
+	install -Dm644 applications/system-manager/aureon-system.desktop debian/aureon-system-manager/usr/share/applications/aureon-system.desktop
+
+	install -d debian/aureon-update-manager/usr/share/aureon/applications
+	install -m644 applications/update-manager/update_manager.py debian/aureon-update-manager/usr/share/aureon/applications/
+	install -Dm755 applications/update-manager/aureon-updates debian/aureon-update-manager/usr/bin/aureon-updates
+	install -Dm644 applications/update-manager/aureon-updates.desktop debian/aureon-update-manager/usr/share/applications/aureon-updates.desktop
+
+	install -d debian/aureon-gaming-center/usr/share/aureon/applications
+	install -m644 applications/gaming-center/gaming_center.py debian/aureon-gaming-center/usr/share/aureon/applications/
+	install -Dm755 applications/gaming-center/aureon-gaming debian/aureon-gaming-center/usr/bin/aureon-gaming
+	install -Dm644 applications/gaming-center/aureon-gaming.desktop debian/aureon-gaming-center/usr/share/applications/aureon-gaming.desktop
+	install -Dm644 applications/gaming-center/aureon-gaming-mode.desktop debian/aureon-gaming-center/usr/share/applications/aureon-gaming-mode.desktop
+
+	# Icons (same set for every binary package; harmless duplication)
+	for pkg in aureon-welcome aureon-software-center aureon-system-manager \
+	           aureon-update-manager aureon-gaming-center; do \
+	    install -d debian/$$pkg/usr/share/icons/hicolor/256x256/apps; \
+	    install -m644 icons/apps/*.png debian/$$pkg/usr/share/icons/hicolor/256x256/apps/; \
+	done
+
+override_dh_missing:
+	dh_missing --list-missing

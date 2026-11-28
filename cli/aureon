@@ -1,0 +1,527 @@
+#!/usr/bin/python3
+"""aureon — the Aureon Linux command line.
+
+    aureon                 brand banner and quick status
+    aureon system          operating system summary
+    aureon hardware        CPU, GPU, memory, storage, network
+    aureon update          check for updates
+    aureon gaming          gaming stack status and profiles
+    aureon drivers         GPU driver status
+    aureon doctor          health checks with actionable advice
+    aureon repos           configured package repositories
+    aureon theme           color schemes, wallpapers, accent colors
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/usr/lib/python3/dist-packages")
+
+from aureonlib import (ACCENT, DISTRO_CODENAME, DISTRO_DISPLAY, DISTRO_NAME,
+                       GOLD, GOLD as _GOLD, MIST, PUBLISHER, SLATE, SUPPORT_URL, __version__)
+from aureonlib import apt as aptmod
+from aureonlib import drivers, flatpak, gaming, system, theme, util
+
+NO_COLOR = bool(os.environ.get("NO_COLOR")) or not sys.stdout.isatty()
+
+
+def c(text: str, color: str) -> str:
+    if NO_COLOR:
+        return text
+    palette = {"teal": "\033[38;2;31;209;199m", "gold": "\033[38;2;232;163;61m",
+               "mist": "\033[38;2;230;237;243m", "slate": "\033[38;2;143;163;184m",
+               "red": "\033[38;2;255;99;99m", "green": "\033[38;2;80;220;140m",
+               "bold": "\033[1m", "dim": "\033[2m", "reset": "\033[0m"}
+    return f"{palette.get(color, '')}{text}{palette['reset']}"
+
+
+BANNER = r"""
+         ▄▄▄▄▄
+      ▄█████████▄        AUREON LINUX {version} "{codename}"
+    ▄███▀     ▀███▄      ─────────────────────────────
+   ███   ▄▄▄▄▄   ███     Debian 13 · KDE Plasma 6 · Wayland
+  ██▀   ███████   ▀██    {publisher}
+  ██    ▀▀▀▀▀▀▀    ██
+  ██▄             ▄██    clarity · performance · freedom
+   ███▄         ▄███
+    ▀███▄     ▄███▀
+      ▀█████████▀
+         ▀▀▀▀▀
+""".format(version=DISTRO_DISPLAY, codename=DISTRO_CODENAME, publisher=PUBLISHER)
+
+
+def banner():
+    print(c(BANNER, "teal"))
+
+
+def heading(text: str):
+    print()
+    print(c(text, "teal"))
+    print(c("─" * min(len(text) + 4, 72), "slate"))
+
+
+def kv(key: str, value, width: int = 18):
+    print(f"  {c(key.ljust(width), 'slate')} {value}")
+
+
+def human_duration(seconds: float) -> str:
+    seconds = int(seconds)
+    d, rem = divmod(seconds, 86400)
+    h, rem = divmod(rem, 3600)
+    m, _ = divmod(rem, 60)
+    if d:
+        return f"{d}d {h}h {m}m"
+    if h:
+        return f"{h}h {m}m"
+    return f"{m}m"
+
+
+def cmd_about(_args) -> int:
+    banner()
+    info = system.os_info()
+    print(f"  {c('Publisher', 'slate')}     {PUBLISHER}")
+    print(f"  {c('Base', 'slate')}          Debian 13 (trixie)")
+    print(f"  {c('Kernel', 'slate')}        {system.kernel()['release']}")
+    print(f"  {c('Desktop', 'slate')}       KDE Plasma (Wayland default, X11 fallback)")
+    print(f"  {c('Support', 'slate')}       {SUPPORT_URL}")
+    print()
+    return 0
+
+
+def cmd_system(_args) -> int:
+    info = system.os_info()
+    cpu = system.cpu_info()
+    mem = system.memory_info()
+    heading("System")
+    kv("Distribution", f"{info['name']} {info['version']}")
+    kv("Codename", info["codename"].title())
+    kv("Kernel", system.kernel()["release"])
+    kv("Architecture", cpu.architecture)
+    kv("Uptime", human_duration(system.uptime()))
+    kv("CPU", f"{cpu.model} ({cpu.cores}C/{cpu.threads}T, {cpu.usage_percent:.0f}% used)")
+    kv("Memory", f"{util.human_bytes(mem.used)} / {util.human_bytes(mem.total)} ({mem.percent:.0f}%)")
+    for i, gpu in enumerate(system.gpus(), 1):
+        kv(f"GPU {i}", f"{gpu.vendor} {gpu.model} [{gpu.driver or 'no driver'}]")
+    if not system.gpus():
+        kv("GPU", "not detected")
+    print()
+    return 0
+
+
+def cmd_hardware(_args) -> int:
+    cpu = system.cpu_info()
+    mem = system.memory_info()
+    heading("Processor")
+    kv("Model", cpu.model)
+    kv("Cores / threads", f"{cpu.cores} / {cpu.threads}")
+    kv("Current clock", f"{cpu.max_mhz:.0f} MHz" if cpu.max_mhz else "unknown")
+    kv("Architecture", cpu.architecture)
+
+    heading("Memory")
+    kv("RAM", f"{util.human_bytes(mem.used)} used of {util.human_bytes(mem.total)}")
+    kv("Swap", f"{util.human_bytes(mem.swap_used)} used of {util.human_bytes(mem.swap_total)}")
+
+    heading("Graphics")
+    gpus = system.gpus()
+    if gpus:
+        for gpu in gpus:
+            kv(gpu.vendor, f"{gpu.model}  driver={gpu.kernel_module or 'none'}  pci={gpu.pci_id}")
+        renderer = system.glx_renderer()
+        if renderer:
+            kv("OpenGL", renderer)
+        smi = system.nvidia_smi()
+        for g in smi.get("gpus", []):
+            kv("NVIDIA", f"{g['name']}  driver {g['driver']}  {g['memory_used_mb']}/{g['memory_total_mb']} MiB")
+    else:
+        kv("GPU", "none detected")
+
+    heading("Storage")
+    for d in system.disks():
+        if not d.mountpoint:
+            continue
+        total = d.used + d.free
+        pct = (100 * d.used / total) if total else 0
+        kv(d.mountpoint, f"{d.name} {d.fstype}  {util.human_bytes(d.used)}/{util.human_bytes(total)} ({pct:.0f}%)"
+           + ("  HDD" if d.rotational else ""))
+
+    heading("Network")
+    nets = system.network()
+    if nets:
+        for n in nets:
+            kv(n.interface, f"{n.connection or n.state}  {n.ipv4 or 'no IPv4'}")
+    else:
+        kv("Interfaces", "none reported")
+
+    temps = system.temperatures()
+    if temps:
+        heading("Temperatures")
+        for t in temps[:12]:
+            kv(t.label or "sensor", f"{t.celsius:.1f} °C")
+    print()
+    return 0
+
+
+def cmd_update(args) -> int:
+    backend = aptmod.Apt()
+    heading("Updates")
+    if args.refresh:
+        print(c("Refreshing package lists…", "slate"))
+        code, msg = backend.update()
+        if code != 0:
+            print(c("Repository refresh failed:", "red"))
+            print(msg)
+            if not args.check:
+                return code
+    upgrades = backend.upgradable()
+    security = [p for p in upgrades if p.is_security]
+    if args.json:
+        path = Path(args.json)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "total": len(upgrades),
+            "security": len(security),
+            "packages": [{"name": p.name, "installed": p.installed_version,
+                          "candidate": p.version, "security": p.is_security}
+                         for p in upgrades],
+        }
+        path.write_text(json.dumps(payload, indent=2) + "\n")
+    if not args.quiet:
+        if not upgrades:
+            print(c("  System is up to date.", "green"))
+        else:
+            print(f"  {len(upgrades)} update(s) available, {len(security)} security.")
+            for p in upgrades[:30]:
+                tag = c("security", "gold") if p.is_security else c("update", "slate")
+                print(f"  {p.name:<32} {p.installed_version or '—':<18} → {p.version:<18} {tag}")
+            if len(upgrades) > 30:
+                print(f"  … and {len(upgrades) - 30} more")
+    if args.check:
+        return 0
+    if args.install or upgrades:
+        if not args.install:
+            print()
+            print("  Run " + c("aureon update --install", "teal") + " to apply updates.")
+            return 0
+        print(c("Installing updates…", "slate"))
+        code, msg = backend.upgrade(full=True)
+        print(msg)
+        if code == 0:
+            print(c("Updates installed. Reboot if the kernel or a driver changed.", "green"))
+        return code
+    return 0
+
+
+def cmd_drivers(args) -> int:
+    heading("Graphics drivers")
+    states = drivers.detect()
+    for s in states:
+        kv(s.vendor, f"{s.model}")
+        print(f"    {c('status', 'slate')}  {s.status}")
+        print(f"    {c('advice', 'slate')}  {s.recommendation}")
+    if args.component:
+        comp = args.component
+        title, text = drivers.license_text(comp)
+        print()
+        print(c(title, "gold"))
+        print(text)
+        if not args.yes:
+            try:
+                answer = input("\nProceed with installation? [y/N] ").strip().lower()
+            except EOFError:
+                answer = "n"
+            if answer not in ("y", "yes"):
+                print("Cancelled.")
+                return 0
+        code, msg = drivers.install(comp)
+        print(msg)
+        return code
+    if args.nvidia:
+        return cmd_drivers(argparse.Namespace(component="nvidia", yes=args.yes,
+                                              nvidia=False, amd=False, intel=False))
+    print()
+    return 0
+
+
+def cmd_gaming(args) -> int:
+    if args.action == "mode":
+        code, msg = gaming.launch_gaming_mode()
+        if code == 0:
+            print(c(f"Launching Gaming Mode: {msg}", "teal"))
+        else:
+            print(c(msg, "red"))
+            print("Install Steam from the Gaming Center first.")
+        return code
+    if args.action == "install" and args.component:
+        print(f"Installing {args.component}…")
+        code, msg = gaming.install_component(args.component)
+        print(msg)
+        return code
+    if args.action == "profile":
+        if args.set:
+            try:
+                gaming.set_active(args.set)
+                print(c(f"Active gaming profile: {args.set}", "green"))
+            except KeyError:
+                print(c("Unknown profile.", "red"))
+                return 2
+            return 0
+        heading("Gaming profiles")
+        for name, prof in gaming.profiles().items():
+            marker = c("●", "teal") if name == gaming.active_profile() else "○"
+            print(f"  {marker} {c(name, 'mist'):<28} {prof.get('description', '')}")
+        return 0
+    if args.action == "vulkan":
+        print(gaming.vulkan_summary())
+        return 0
+
+    st = gaming.status()
+    heading("Gaming stack")
+    kv("Steam", "installed" if st["steam"] else "not installed")
+    kv("Proton", ", ".join(st["proton"]) if st["proton"] else "no Proton runtimes found")
+    kv("MangoHud", "installed" if st["mangohud"] else "not installed")
+    kv("GameMode", "installed" if st["gamemode"] else "not installed")
+    kv("Gamescope", "installed" if st["gamescope"] else "not packaged in Debian 13")
+    kv("Active profile", st["active_profile"])
+    print()
+    for comp in st["components"]:
+        mark = c("✓", "green") if comp["installed"] else (
+            c("·", "slate") if comp["available"] else c("✗", "red"))
+        note = f"  {c(comp['note'], 'dim')}" if comp["note"] else ""
+        print(f"  {mark} {comp['label']:<28} {comp['description']}{note}")
+    print()
+    return 0
+
+
+def cmd_doctor(_args) -> int:
+    heading("Aureon doctor")
+    failures = 0
+    warnings = 0
+
+    def ok(name, detail=""):
+        print(f"  {c('PASS', 'green')}  {name:<32} {detail}")
+
+    def warn(name, detail=""):
+        nonlocal warnings
+        warnings += 1
+        print(f"  {c('WARN', 'gold')}  {name:<32} {detail}")
+
+    def bad(name, detail=""):
+        nonlocal failures
+        failures += 1
+        print(f"  {c('FAIL', 'red')}  {name:<32} {detail}")
+
+    info = system.os_info()
+    ok("Distribution", f"{info['name']} {info['version']}") if info["id"] == "aureon" else warn(
+        "Distribution", f"unexpected ID: {info['id']}")
+
+    k = system.kernel()
+    ok("Kernel", k["release"])
+
+    backend = aptmod.Apt()
+    code, msg = backend.check()
+    ok("Package database", "consistent") if code == 0 else bad("Package database", msg[:120])
+
+    try:
+        usage = shutil.disk_usage("/")
+        if usage.free > 3 * 1024**3:
+            ok("Root filesystem", f"{util.human_bytes(usage.free)} free")
+        elif usage.free > 1 * 1024**3:
+            warn("Root filesystem", f"only {util.human_bytes(usage.free)} free")
+        else:
+            bad("Root filesystem", f"only {util.human_bytes(usage.free)} free")
+    except OSError as exc:
+        bad("Root filesystem", str(exc))
+
+    mem = system.memory_info()
+    if mem.total >= 3 * 1024**3:
+        ok("Memory", f"{util.human_bytes(mem.total)} total")
+    elif mem.total >= 2 * 1024**3:
+        warn("Memory", f"{util.human_bytes(mem.total)} total (low-resource system)")
+    else:
+        bad("Memory", f"{util.human_bytes(mem.total)} total; KDE needs ~2 GiB")
+
+    net = [n for n in system.network() if n.ipv4]
+    ok("Network", net[0].interface + " " + net[0].ipv4) if net else warn(
+        "Network", "no active IPv4 interface")
+
+    if util.which("pipewire"):
+        code, out, _ = util.run(["pgrep", "-x", "pipewire"], timeout=5)
+        ok("Audio (PipeWire)", "running") if code == 0 else warn("Audio (PipeWire)", "not running")
+    else:
+        bad("Audio (PipeWire)", "pipewire is not installed")
+
+    gpus = system.gpus()
+    if gpus:
+        for g in gpus:
+            if g.vendor == "NVIDIA" and g.kernel_module != "nvidia":
+                warn("NVIDIA driver", f"{g.model}: {g.kernel_module or 'none'} (proprietary driver not active)")
+            else:
+                ok("GPU", f"{g.vendor} {g.model} ({g.kernel_module or 'built-in'})")
+    else:
+        warn("GPU", "no PCI GPU detected")
+
+    apparmor = util.read("/sys/module/apparmor/parameters/enabled").strip()
+    ok("AppArmor", "enabled") if apparmor == "Y" else warn("AppArmor", "not enabled")
+
+    if util.which("ufw"):
+        code, out, _ = util.run(["systemctl", "is-active", "ufw"], timeout=10)
+        ok("Firewall (ufw)", out.strip()) if code == 0 else warn("Firewall (ufw)", out.strip() or "inactive")
+    else:
+        warn("Firewall", "ufw not installed")
+
+    code, out, _ = util.run(["timedatectl", "show", "-p", "NTPSynchronized", "--value"], timeout=10)
+    ok("Clock sync", "synchronised") if out.strip() == "yes" else warn("Clock sync", out.strip() or "unknown")
+
+    ups = backend.upgradable()
+    sec = [p for p in ups if p.is_security]
+    if sec:
+        warn("Security updates", f"{len(sec)} pending — run 'aureon update --install'")
+    elif ups:
+        warn("Updates", f"{len(ups)} pending")
+    else:
+        ok("Updates", "system is current")
+
+    print()
+    if failures:
+        print(c(f"{failures} failure(s), {warnings} warning(s).", "red"))
+        return 1
+    if warnings:
+        print(c(f"No failures, {warnings} warning(s).", "gold"))
+        return 0
+    print(c("All checks passed.", "green"))
+    return 0
+
+
+def cmd_repos(_args) -> int:
+    heading("Package repositories")
+    for src in aptmod.Apt().sources():
+        status = c("enabled", "green") if src.get("enabled", True) else c("disabled", "slate")
+        print(f"  {c(src['file'], 'mist')}  [{status}]")
+        if src["uris"]:
+            print(f"      {', '.join(src['uris'])}  {' '.join(src['suites'])}  {' '.join(src['components'])}")
+    print()
+    remotes = flatpak.remotes()
+    heading("Flatpak remotes")
+    if remotes:
+        for r in remotes:
+            print(f"  {r['name']:<12} {r['url']}")
+    else:
+        print("  none configured — enable Flathub from the Aureon Welcome Center")
+    print()
+    return 0
+
+
+def cmd_theme(args) -> int:
+    if args.action == "accent":
+        presets = theme.accent_presets()
+        if args.value:
+            value = args.value
+            if value in presets:
+                rgb = presets[value]
+            elif value.startswith("#") and len(value) == 7:
+                rgb = tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+            else:
+                print("Use a preset name or a #RRGGBB value. Presets: " + ", ".join(presets))
+                return 2
+            code, msg = theme.set_accent(rgb)
+            print(msg)
+            return code
+        heading("Accent colors")
+        for name, rgb in presets.items():
+            print(f"  {name:<16} #{rgb[0]:02x}{rgb[1]:02x}{rgb[2]:02x}")
+        return 0
+    if args.action == "set" and args.value:
+        code, msg = theme.apply_scheme(args.value)
+        print(msg)
+        return code
+    if args.action == "wallpaper" and args.value:
+        code, msg = theme.apply_wallpaper(args.value)
+        print(msg)
+        return code
+    if args.action in ("dark", "light"):
+        code, msg = theme.dark_mode(args.action == "dark")
+        print(msg or f"{args.action.title()} mode applied.")
+        return code
+    heading("Color schemes")
+    for s in theme.schemes():
+        print(f"  {s['id']:<28} {s['name']}")
+    heading("Wallpapers")
+    for w in theme.wallpapers():
+        print(f"  {w['name']:<28} {w['path']}")
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="aureon",
+        description="Aureon Linux system tool",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__)
+    parser.add_argument("--version", action="version",
+                        version=f"Aureon Linux {DISTRO_DISPLAY} ({DISTRO_CODENAME}) aureon {__version__}")
+    sub = parser.add_subparsers(dest="command")
+
+    sub.add_parser("about", help="show the brand banner")
+    sub.add_parser("system", help="operating system summary")
+    sub.add_parser("hardware", help="hardware inventory")
+
+    p = sub.add_parser("update", help="check for and install updates")
+    p.add_argument("--check", action="store_true", help="only report; never install")
+    p.add_argument("--install", action="store_true", help="install available updates")
+    p.add_argument("--refresh", action="store_true", help="refresh package lists first")
+    p.add_argument("--quiet", action="store_true")
+    p.add_argument("--json", metavar="PATH", help="write machine-readable status")
+
+    p = sub.add_parser("drivers", help="GPU driver status and installation")
+    p.add_argument("--nvidia", action="store_true")
+    p.add_argument("--amd", action="store_true")
+    p.add_argument("--intel", action="store_true")
+    p.add_argument("--yes", action="store_true", help="accept the license prompt")
+    p.add_argument("component", nargs="?", choices=["nvidia", "nvidia-open", "cuda"],
+                   help="install a driver component")
+
+    p = sub.add_parser("gaming", help="gaming stack and profiles")
+    p.add_argument("action", nargs="?", default="status",
+                   choices=["status", "mode", "install", "profile", "vulkan"])
+    p.add_argument("component", nargs="?")
+    p.add_argument("--set", metavar="PROFILE")
+
+    sub.add_parser("doctor", help="run system health checks")
+
+    p = sub.add_parser("theme", help="themes, wallpapers, accent colors")
+    p.add_argument("action", nargs="?", default="list",
+                   choices=["list", "set", "accent", "wallpaper", "dark", "light"])
+    p.add_argument("value", nargs="?")
+
+    sub.add_parser("repos", help="list package repositories")
+    sub.add_parser("info", help="alias for about")
+
+    args = parser.parse_args(argv)
+    if args.command in (None, "about", "info"):
+        if args.command in (None, "info"):
+            return cmd_about(args)
+        return cmd_about(args)
+    handlers = {
+        "system": cmd_system, "hardware": cmd_hardware, "update": cmd_update,
+        "drivers": cmd_drivers, "gaming": cmd_gaming, "doctor": cmd_doctor,
+        "repos": cmd_repos, "theme": cmd_theme,
+    }
+    try:
+        return handlers[args.command](args)
+    except KeyboardInterrupt:
+        print("\nCancelled.")
+        return 130
+    except Exception as exc:  # keep the CLI useful even when a probe fails
+        print(c(f"aureon: {exc}", "red"), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

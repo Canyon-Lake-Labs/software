@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Welcome Center
+Comment=Show the Aureon welcome screen on first login
+Exec=/usr/bin/aureon-welcome --autostart
+Icon=aureon-welcome
+Terminal=false
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel
+X-KDE-autostart-phase=2
+NoDisplay=true

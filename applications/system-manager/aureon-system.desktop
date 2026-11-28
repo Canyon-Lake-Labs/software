@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon System Manager
+GenericName=System Manager
+Comment=Hardware, storage, services, startup, and diagnostics
+Exec=/usr/bin/aureon-system
+Icon=aureon-system
+Terminal=false
+Categories=System;Monitor;
+Keywords=system hardware services diagnostics;
+StartupNotify=true

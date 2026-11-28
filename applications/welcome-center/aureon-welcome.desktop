@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Welcome Center
+GenericName=Distribution Welcome Center
+Comment=First-boot setup, drivers, recommended software, gaming, and appearance
+Exec=/usr/bin/aureon-welcome
+Icon=aureon-welcome
+Terminal=false
+Categories=System;Settings;
+Keywords=aureon welcome docs setup;
+StartupNotify=true

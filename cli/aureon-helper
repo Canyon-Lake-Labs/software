@@ -1,0 +1,147 @@
+#!/usr/bin/python3
+"""Aureon privileged helper.
+
+This is the ONLY program allowed to perform system changes on behalf of the
+Aureon applications and CLI. It exposes a fixed command whitelist, validates
+every argument, and never invokes a shell. It is started through polkit
+(pkexec) on installed systems and through sudo on the live ISO.
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+
+PKG_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]{1,80}$")
+APP_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,128}$")
+UNIT_WHITELIST = {
+    "NetworkManager.service", "NetworkManager", "bluetooth.service", "bluetooth",
+    "ufw.service", "ufw", "apparmor.service", "apparmor", "cups.service", "cups",
+    "systemd-timesyncd.service", "systemd-timesyncd", "power-profiles-daemon.service",
+    "power-profiles-daemon", "fwupd.service", "fwupd",
+}
+DRIVER_PACKAGES = {
+    "nvidia": ["nvidia-driver", "nvidia-settings", "nvidia-smi"],
+    "nvidia-open": ["nvidia-open-kernel-dkms", "nvidia-driver", "nvidia-settings", "nvidia-smi"],
+    "cuda": ["nvidia-cuda-toolkit"],
+}
+ENV = dict(os.environ, DEBIAN_FRONTEND="noninteractive", LC_ALL="C.UTF-8")
+
+
+def fail(msg: str, code: int = 2):
+    print(f"aureon-helper: {msg}", file=sys.stderr)
+    raise SystemExit(code)
+
+
+def run(argv: list[str]) -> int:
+    print("+ " + " ".join(argv), file=sys.stderr)
+    try:
+        proc = subprocess.run(argv, env=ENV)
+    except FileNotFoundError:
+        fail(f"required program not found: {argv[0]}", 127)
+    except OSError as exc:
+        fail(str(exc), 126)
+    return proc.returncode
+
+
+def validate_packages(items: list[str]) -> list[str]:
+    if not items or len(items) > 40:
+        fail("invalid package list")
+    for item in items:
+        if not PKG_RE.match(item):
+            fail(f"invalid package name: {item!r}")
+    return items
+
+
+def main(argv: list[str]) -> int:
+    if os.geteuid() != 0:
+        fail("must run as root", 1)
+    if len(argv) < 2:
+        fail("no action supplied")
+    action, args = argv[1], argv[2:]
+
+    if action == "apt-update":
+        if args:
+            fail("apt-update takes no arguments")
+        return run(["apt-get", "update"])
+
+    if action in ("apt-install", "apt-remove"):
+        pkgs = validate_packages(args)
+        if action == "apt-install":
+            return run(["apt-get", "install", "-y", *pkgs])
+        return run(["apt-get", "remove", "-y", *pkgs])
+
+    if action == "apt-upgrade":
+        if args:
+            fail("apt-upgrade takes no arguments")
+        return run(["apt-get", "upgrade", "-y"])
+
+    if action == "apt-full-upgrade":
+        if args:
+            fail("apt-full-upgrade takes no arguments")
+        return run(["apt-get", "full-upgrade", "-y"])
+
+    if action == "apt-fix":
+        if args:
+            fail("apt-fix takes no arguments")
+        return run(["apt-get", "-f", "install", "-y"])
+
+    if action == "dpkg-configure":
+        if args:
+            fail("dpkg-configure takes no arguments")
+        return run(["dpkg", "--configure", "-a"])
+
+    if action == "apt-autoremove":
+        if args:
+            fail("apt-autoremove takes no arguments")
+        return run(["apt-get", "autoremove", "-y"])
+
+    if action == "driver-install":
+        if len(args) != 1 or args[0] not in DRIVER_PACKAGES:
+            fail("driver-install requires one of: nvidia, nvidia-open, cuda")
+        return run(["apt-get", "install", "-y", *DRIVER_PACKAGES[args[0]]])
+
+    if action == "steam-install":
+        if args:
+            fail("steam-install takes no arguments")
+        # Steam needs 32-bit libraries. Enabling i386 is safe and reversible.
+        run(["dpkg", "--add-architecture", "i386"])
+        code = run(["apt-get", "update"])
+        if code != 0:
+            return code
+        return run(["apt-get", "install", "-y", "steam-installer"])
+
+    if action == "flatpak-add-flathub":
+        if args:
+            fail("flatpak-add-flathub takes no arguments")
+        return run(["flatpak", "remote-add", "--if-not-exists", "--system", "flathub",
+                    "https://flathub.org/repo/flathub.flatpakrepo"])
+
+    if action == "flatpak-install":
+        if len(args) != 2:
+            fail("flatpak-install requires REMOTE APP_ID")
+        remote, app_id = args
+        if not APP_ID_RE.match(remote) or not APP_ID_RE.match(app_id):
+            fail("invalid Flatpak remote or application id")
+        return run(["flatpak", "install", "--system", "-y", remote, app_id])
+
+    if action == "flatpak-remove":
+        if len(args) != 1 or not APP_ID_RE.match(args[0]):
+            fail("flatpak-remove requires a valid APP_ID")
+        return run(["flatpak", "uninstall", "--system", "-y", args[0]])
+
+    if action in ("service-start", "service-stop", "service-enable", "service-disable"):
+        if len(args) != 1 or args[0] not in UNIT_WHITELIST:
+            fail("service unit is not in the Aureon helper whitelist")
+        verb = {
+            "service-start": "start", "service-stop": "stop",
+            "service-enable": "enable", "service-disable": "disable",
+        }[action]
+        return run(["systemctl", verb, args[0]])
+
+    fail(f"unknown action: {action}")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

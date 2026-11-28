@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Gaming Mode
+Comment=Launch Steam Big Picture with the active Aureon gaming profile
+Exec=/usr/bin/aureon gaming mode
+Icon=aureon-gaming
+Terminal=false
+Categories=Game;
+Keywords=gaming;steam;bigpicture;console;

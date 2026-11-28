@@ -1,0 +1,11 @@
+aureon-software (1.0.0) unstable; urgency=medium
+
+  * Initial release of the Aureon application suite.
+  * aureon-tools: CLI, aureonlib, and the fixed privileged helper.
+  * aureon-welcome: first-login Welcome Center.
+  * aureon-software-center: APT/Flatpak software browser.
+  * aureon-system-manager: hardware, services, and diagnostics.
+  * aureon-update-manager: updates, history, repositories, verification.
+  * aureon-gaming-center: components, profiles, GPU, Vulkan, Gaming Mode.
+
+ -- Canyon Lake Labs <support@canyonlakelabs.com>  Fri, 28 Nov 2026 00:00:00 +0000

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.deb
+*.buildinfo
+*.changes
+*.dsc
+*.tar.xz
+/out/
+/build/
+.venv/
+*.iso

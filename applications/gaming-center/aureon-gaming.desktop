@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Gaming Center
+GenericName=Gaming Center
+Comment=Steam, Proton, MangoHud, GameMode, GPU drivers, and performance profiles
+Exec=/usr/bin/aureon-gaming
+Icon=aureon-gaming
+Terminal=false
+Categories=Game;System;
+Keywords=gaming steam proton vulkan mangohud gamemode;
+StartupNotify=true

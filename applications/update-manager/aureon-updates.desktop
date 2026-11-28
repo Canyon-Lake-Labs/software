@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Update Manager
+GenericName=Update Manager
+Comment=Security updates, package upgrades, history, and repository status
+Exec=/usr/bin/aureon-updates
+Icon=aureon-updates
+Terminal=false
+Categories=System;PackageManager;
+Keywords=updates security apt upgrade;
+StartupNotify=true

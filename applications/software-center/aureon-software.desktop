@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Software Center
+GenericName=Software Center
+Comment=Browse, install, and remove APT and Flatpak applications
+Exec=/usr/bin/aureon-software
+Icon=aureon-software
+Terminal=false
+Categories=System;PackageManager;
+Keywords=software packages install remove flatpak apt;
+StartupNotify=true

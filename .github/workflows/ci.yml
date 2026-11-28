@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Debian 13 test environment
+        run: docker build -t aureon-software-test -f scripts/Dockerfile.test .
+
+      - name: Run tests (headless Qt)
+        run: |
+          docker run --rm -v "$PWD":/software:ro -w /software \
+            -e QT_QPA_PLATFORM=offscreen -e HOME=/tmp/aureon-ci \
+            aureon-software-test \
+            sh -c 'python3 -m pytest -q -p no:cacheprovider'
+
+      - name: Build .deb packages
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD":/software -w /software \
+            -e HOME=/tmp/aureon-ci \
+            aureon-software-test \
+            ./packages/build-debs.sh out
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: aureon-debs
+          path: out/*.deb
+          retention-days: 14
