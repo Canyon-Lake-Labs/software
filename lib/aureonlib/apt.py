@@ -253,7 +253,6 @@ class Apt:
         if not names:
             return 2, "No valid package names supplied."
         code, out, err = util.run(util.privileged_command([HELPER, "apt-install", *names]), timeout=3600)
-        self.reload()
         return code, (out + err).strip()
 
     def remove(self, names: list[str]) -> tuple[int, str]:
@@ -261,13 +260,11 @@ class Apt:
         if not names:
             return 2, "No valid package names supplied."
         code, out, err = util.run(util.privileged_command([HELPER, "apt-remove", *names]), timeout=1800)
-        self.reload()
         return code, (out + err).strip()
 
     def upgrade(self, full: bool = False) -> tuple[int, str]:
         action = "apt-full-upgrade" if full else "apt-upgrade"
         code, out, err = util.run(util.privileged_command([HELPER, action]), timeout=7200)
-        self.reload()
         return code, (out + err).strip()
 
     def check(self) -> tuple[int, str]:
@@ -278,12 +275,10 @@ class Apt:
 
     def fix(self) -> tuple[int, str]:
         code, out, err = util.run(util.privileged_command([HELPER, "apt-fix"]), timeout=1800)
-        self.reload()
         return code, (out + err).strip()
 
     def configure_pending(self) -> tuple[int, str]:
         code, out, err = util.run(util.privileged_command([HELPER, "dpkg-configure"]), timeout=1800)
-        self.reload()
         return code, (out + err).strip()
 
     def autoremove(self) -> tuple[int, str]:

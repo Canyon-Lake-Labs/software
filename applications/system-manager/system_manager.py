@@ -160,22 +160,19 @@ class SystemManager(QMainWindow):
         self.mem_bar.setValue(int(mem.percent))
 
     def check_updates(self):
+        from PySide6.QtWidgets import QApplication
         self.update_status.setText("Checking…")
-
-        def probe():
+        QApplication.processEvents()
+        try:
             ups = self.apt.upgradable()
-            return 0, f"{len(ups)}|{sum(1 for p in ups if p.is_security)}"
-
-        def done(code, payload):
-            try:
-                total, sec = (int(x) for x in str(payload).split("|", 1))
-            except ValueError:
-                total = sec = 0
-            self.update_status.setText(
-                f"{total} update(s) available ({sec} security). "
-                "Use the Update Manager to install them." if total else "System is up to date.")
-
-        qt.run_async(probe, done)
+        except Exception as exc:
+            self.update_status.setText(f"Could not check for updates: {exc}")
+            return
+        total = len(ups)
+        sec = sum(1 for p in ups if p.is_security)
+        self.update_status.setText(
+            f"{total} update(s) available ({sec} security). "
+            "Use the Update Manager to install them." if total else "System is up to date.")
 
     # ------------------------------------------------------------ hardware
     def page_hardware(self) -> QWidget:

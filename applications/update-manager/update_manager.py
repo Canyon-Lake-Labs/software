@@ -93,43 +93,38 @@ class UpdateManager(QMainWindow):
         return page
 
     def check(self):
+        from PySide6.QtWidgets import QApplication
         self.status.setText("Checking for updates…")
-
-        def probe():
+        QApplication.processEvents()
+        try:
             ups = self.apt.upgradable()
-            rows = [(p.name, p.installed_version, p.version, p.is_security,
-                     p.origin or "Debian") for p in ups]
-            import json
-            return 0, json.dumps(rows)
-
-        def done(code, payload):
-            import json
-            try:
-                rows = json.loads(payload)
-            except ValueError:
-                rows = []
-            self.upgrades = rows
-            security = sum(1 for r in rows if r[3])
-            self.status.setText("System is up to date" if not rows
-                                else f"{len(rows)} update(s) available")
-            self.security.setText(f"{security} security update(s)" if security else "")
-            self.last.setText("Last checked: " + time.strftime("%H:%M"))
-            self.table.setRowCount(len(rows))
-            for i, row in enumerate(rows):
-                for j, value in enumerate(row[:5]):
-                    if j == 3:
-                        value = "Yes" if value else ""
-                    self.table.setItem(i, j, QTableWidgetItem(str(value)))
-            self.notice.setText(
-                "Security updates are applied automatically by unattended-upgrades. "
-                "Installing here applies everything currently available, including feature updates."
-                if rows else "No updates are waiting. Security updates will continue automatically.")
-
-        qt.run_async(probe, done)
+        except Exception as exc:
+            self.status.setText(f"Could not check for updates: {exc}")
+            return
+        rows = [(p.name, p.installed_version, p.version, p.is_security,
+                 p.origin or "Debian") for p in ups]
+        self.upgrades = rows
+        security = sum(1 for r in rows if r[3])
+        self.status.setText("System is up to date" if not rows
+                            else f"{len(rows)} update(s) available")
+        self.security.setText(f"{security} security update(s)" if security else "")
+        self.last.setText("Last checked: " + time.strftime("%H:%M"))
+        self.table.setRowCount(len(rows))
+        for i, row in enumerate(rows):
+            for j, value in enumerate(row[:5]):
+                if j == 3:
+                    value = "Yes" if value else ""
+                self.table.setItem(i, j, QTableWidgetItem(str(value)))
+        self.notice.setText(
+            "Security updates are applied automatically by unattended-upgrades. "
+            "Installing here applies everything currently available, including feature updates."
+            if rows else "No updates are waiting. Security updates will continue automatically.")
 
     def refresh_lists(self):
-        qt.show_output(self, "Refreshing package lists", self.apt.update,
-                       lambda c, m: self.check())
+        def finished(c, m):
+            self.apt.reload()
+            self.check()
+        qt.show_output(self, "Refreshing package lists", self.apt.update, finished)
 
     def install(self):
         if not self.upgrades:
@@ -139,16 +134,20 @@ class UpdateManager(QMainWindow):
                           f"Install {len(self.upgrades)} update(s) now?\n\n"
                           "Do not power off the computer during the update."):
             return
-        qt.show_output(self, "Installing updates", lambda: self.apt.upgrade(full=True),
-                       lambda c, m: self.check())
+        def finished(c, m):
+            self.apt.reload()
+            self.check()
+        qt.show_output(self, "Installing updates", lambda: self.apt.upgrade(full=True), finished)
 
     def upgrade(self, full=False):
         if not qt.confirm(self, "Full upgrade",
                           "A full upgrade can install new dependencies and remove obsolete "
                           "packages. Continue?"):
             return
-        qt.show_output(self, "Full upgrade", lambda: self.apt.upgrade(full=True),
-                       lambda c, m: self.check())
+        def finished(c, m):
+            self.apt.reload()
+            self.check()
+        qt.show_output(self, "Full upgrade", lambda: self.apt.upgrade(full=True), finished)
 
     # ------------------------------------------------------------- history
     def page_history(self) -> QWidget:

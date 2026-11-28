@@ -43,7 +43,8 @@ class WelcomeWindow(QMainWindow):
         super().__init__()
         self.force = force
         self.setWindowTitle("Aureon Welcome Center")
-        self.resize(1040, 700)
+        self.resize(1180, 760)
+        self.setMinimumSize(1080, 680)
         self.summary = system.summary()
 
         central = QWidget()
@@ -113,7 +114,9 @@ class WelcomeWindow(QMainWindow):
         lay.setContentsMargins(16, 12, 16, 12)
         lay.setSpacing(2)
         lay.addWidget(qt.label(title, "Muted"))
-        lay.addWidget(qt.label(value, "Big"))
+        value_label = qt.label(value, "Big")
+        value_label.setWordWrap(True)
+        lay.addWidget(value_label)
         if note:
             n = qt.label(note, "Muted")
             n.setWordWrap(True)
@@ -481,21 +484,16 @@ class WelcomeWindow(QMainWindow):
         return page
 
     def check_updates(self):
+        from PySide6.QtWidgets import QApplication
         self.update_label.setText("Checking for updates…")
-        backend = aptmod.Apt()
-
-        def probe():
-            ups = backend.upgradable()
-            return 0, f"{len(ups)}|{sum(1 for p in ups if p.is_security)}"
-
-        qt.run_async(probe, self._updates_done)
-
-    def _updates_done(self, code, payload):
+        QApplication.processEvents()
         try:
-            total, security = (int(x) for x in str(payload).split("|", 1))
-        except ValueError:
-            self.update_label.setText("Could not read update status.")
+            ups = aptmod.Apt().upgradable()
+        except Exception as exc:
+            self.update_label.setText(f"Could not check for updates: {exc}")
             return
+        total = len(ups)
+        security = sum(1 for p in ups if p.is_security)
         self.update_label.setText(
             f"{total} update(s) available, {security} security." if total
             else "System is up to date.")

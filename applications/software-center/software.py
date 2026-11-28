@@ -133,35 +133,34 @@ class SoftwareCenter(QMainWindow):
         self._timer.start()
 
     def load_initial(self):
+        self.status.setText("Loading package index…")
+        QApplication.processEvents()
+        try:
+            self.apt._index()
+        except Exception as exc:
+            self.status.setText(f"Could not read the package index: {exc}")
+            return
         self.run_search()
 
     def run_search(self):
         query = self.search.text().strip()
         section = CATEGORIES.get(self.category.currentText(), "")
         self.status.setText("Searching…")
+        QApplication.processEvents()
         self.results.clear()
-
-        def probe():
+        try:
             matches = self.apt.search(query, section, limit=220)
-            names = [(p.name, p.summary, p.version, bool(p.installed) or p.is_installed)
-                     for p in matches]
-            return 0, json.dumps(names)
-
-        def done(code, payload):
-            try:
-                rows = json.loads(payload)
-            except ValueError:
-                rows = []
-            for name, summary, version, installed in rows:
-                text = name if not installed else f"{name}   ✓"
-                item = QListWidgetItem(text)
-                item.setData(Qt.ItemDataRole.UserRole, name)
-                item.setToolTip(summary or name)
-                self.results.addItem(item)
-            self.result_count.setText(f"{len(rows)} package(s)")
-            self.status.setText("Ready.")
-
-        qt.run_async(probe, done)
+        except Exception as exc:
+            self.status.setText(f"Search failed: {exc}")
+            return
+        for pkg in matches:
+            text = pkg.name if not (pkg.installed or pkg.is_installed) else f"{pkg.name}   ✓"
+            item = QListWidgetItem(text)
+            item.setData(Qt.ItemDataRole.UserRole, pkg.name)
+            item.setToolTip(pkg.summary or pkg.name)
+            self.results.addItem(item)
+        self.result_count.setText(f"{len(matches)} package(s)")
+        self.status.setText("Ready.")
 
     def show_apt_details(self, item, _prev=None):
         if not item:
@@ -204,8 +203,10 @@ class SoftwareCenter(QMainWindow):
         def action():
             return self.apt.install([pkg.name])
 
-        qt.show_output(self, f"Installing {pkg.name}", action,
-                       lambda c, m: self.show_apt_details(self.results.currentItem()))
+        def finished(c, m):
+            self.apt.reload()
+            self.show_apt_details(self.results.currentItem())
+        qt.show_output(self, f"Installing {pkg.name}", action, finished)
 
     def remove_selected(self):
         if not self.current:
@@ -219,12 +220,16 @@ class SoftwareCenter(QMainWindow):
         def action():
             return self.apt.remove([pkg.name])
 
-        qt.show_output(self, f"Removing {pkg.name}", action,
-                       lambda c, m: self.show_apt_details(self.results.currentItem()))
+        def finished(c, m):
+            self.apt.reload()
+            self.show_apt_details(self.results.currentItem())
+        qt.show_output(self, f"Removing {pkg.name}", action, finished)
 
     def refresh_lists(self):
-        qt.show_output(self, "Refreshing package lists", self.apt.update,
-                       lambda c, m: self.run_search())
+        def finished(c, m):
+            self.apt.reload()
+            self.run_search()
+        qt.show_output(self, "Refreshing package lists", self.apt.update, finished)
 
     # -------------------------------------------------------- Flatpak tab
     def build_flatpak_tab(self) -> QWidget:
