@@ -175,7 +175,7 @@ class SystemManager(QMainWindow):
         sec = sum(1 for p in ups if p.is_security)
         self.update_status.setText(
             f"{total} update(s) available ({sec} security). "
-            "Use the Update Manager to install them." if total else "System is up to date.")
+            "Use the Update Center to install them." if total else "System is up to date.")
 
     # ------------------------------------------------------------ hardware
     def page_hardware(self) -> QWidget:

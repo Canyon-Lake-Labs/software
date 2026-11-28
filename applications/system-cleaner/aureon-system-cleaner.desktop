@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon System Cleaner
+Comment=Safely remove allow-listed caches and temporary files
+Exec=aureon-system-cleaner
+Icon=aureon-cleaner
+Terminal=false
+Categories=System;Utility;
+Keywords=clean;cache;disk;space;
+StartupNotify=true

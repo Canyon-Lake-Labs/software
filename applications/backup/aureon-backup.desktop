@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Backup
+Comment=Back up and restore user folders as .tar.zst archives
+Exec=aureon-backup
+Icon=aureon-backup
+Terminal=false
+Categories=Utility;Archiving;
+Keywords=backup;restore;archive;tar;
+StartupNotify=true

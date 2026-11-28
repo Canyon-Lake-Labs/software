@@ -57,7 +57,7 @@ QPushButton#Primary {{
     border: none;
     font-weight: 600;
 }}
-QPushButton#Primary:hover {{ background-color: #3FE0D6; }}
+QPushButton#Primary:hover {{ background-color: #7DEFFF; }}
 QPushButton#Danger {{ background-color: #3A1A22; border-color: #7A3040; color: #FFB3B3; }}
 QPushButton#Primary:disabled {{ background-color: #163A3A; color: #5F7288; }}
 QPushButton#Danger:disabled {{ background-color: #231A1E; border-color: #35242A; color: #6F5A60; }}
@@ -166,7 +166,7 @@ def hline() -> QFrame:
 
 
 class Worker(QObject):
-    finished = Signal(int, str)
+    finished = Signal(int, object)
 
     def __init__(self, fn):
         super().__init__()
@@ -181,7 +181,7 @@ class Worker(QObject):
                 code, msg = 0, str(result)
         except Exception as exc:
             code, msg = 1, str(exc)
-        self.finished.emit(int(code), str(msg))
+        self.finished.emit(int(code), msg)
 
 
 class Task(QRunnable):

@@ -155,7 +155,7 @@ class WelcomeWindow(QMainWindow):
         bl.setContentsMargins(18, 16, 18, 16)
         bl.addWidget(qt.label("First things to do", "Section"))
         tips = [
-            "Open the Update Manager and install available security updates.",
+            "Open the Update Center and install available security updates.",
             "Visit Drivers to check whether your GPU is using the best driver.",
             "Visit Software to install Steam, Lutris, Heroic, or Discord.",
             "Read the Getting Started guide in Documentation.",
@@ -476,7 +476,7 @@ class WelcomeWindow(QMainWindow):
         check = qt.button("Check now")
         check.clicked.connect(self.check_updates)
         row.addWidget(check)
-        manage = qt.button("Open Update Manager", primary=True)
+        manage = qt.button("Open Update Center", primary=True)
         manage.clicked.connect(lambda: subprocess.Popen(["aureon-updates"]))
         row.addWidget(manage)
         row.addStretch(1)

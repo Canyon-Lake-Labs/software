@@ -10,10 +10,11 @@ Published by <a href="https://canyonlakelabs.com">Canyon Lake Labs</a>.</p>
 ---
 
 This repository contains every application Canyon Lake Labs writes for
-[Aureon Linux](https://github.com/Canyon-Lake-Labs/Aureon-Linux): the Welcome Center,
-Software Center, System Manager, Update Manager, Gaming Center, the `aureon`
-command line, the privileged helper they share, icons, themes, Debian packaging,
-and tests.
+[Aureon Linux](https://github.com/Canyon-Lake-Labs/Aureon-Linux): Control Center,
+Laptop Manager, Hardware Center, Performance Tuner, Network Manager, Backup,
+Recovery, System Cleaner, Terminal, Welcome Center, Software Center, System
+Manager, Update Center, Gaming Center, the `aureon` command line, the privileged
+helper they share, icons, themes, Debian packaging, and tests.
 
 These are real applications, not mockups. They read live system state, call APT
 and Flatpak, write configuration, and run commands through a fixed, audited
@@ -23,21 +24,31 @@ privilege boundary.
 
 | Application | Command | What it does |
 |---|---|---|
+| **Control Center** | `aureon-control-center` | Profile switcher, security/power/disk-encryption status, and a launcher for every Aureon tool. |
+| **Laptop Manager** | `aureon-laptop-manager` | Battery health, brightness, keyboard backlight, power profiles, Wi-Fi/Bluetooth radios, thermals, fans, and laptop diagnostics. |
+| **Hardware Center** | `aureon-hardware-center` | CPU/GPU/storage/memory inventory, live utilisation, SMART health, Vulkan/OpenGL and driver status. |
+| **Performance Tuner** | `aureon-performance-tuner` | Capability-gated CPU governor, EPP, and power-profile selection with thermals and GPU monitoring; no boot-time tuning. |
+| **Network Manager** | `aureon-network-manager` | Wi-Fi scan/connect, interfaces, DNS, NetworkManager restart, and ping diagnostics. |
+| **Backup** | `aureon-backup` | User-selected folders to `.tar.zst`; verify and restore. |
+| **Recovery** | `aureon-recovery` | System checks, GRUB refresh, initramfs rebuild, package repair, snapshots, boot entries, logs. |
+| **System Cleaner** | `aureon-system-cleaner` | Allow-listed cache/trash/APT/journal cleanup only. |
+| **Terminal** | `aureon-terminal` | Konsole with the Aureon profile. |
 | **Welcome Center** | `aureon-welcome` | First-login orientation, hardware summary, driver detection, recommended software, gaming setup, theme and accent selection, update status, documentation. |
 | **Software Center** | `aureon-software` | Searches the real APT index, shows versions, sizes, sections, sources and licenses, installs/removes packages; browses and installs Flatpak apps when Flathub is enabled. |
 | **System Manager** | `aureon-system` | Live CPU/RAM, CPU/GPU/storage/network/temperature inventory, service control, startup-app toggles, update status, and guided repairs. |
-| **Update Manager** | `aureon-updates` | Checks and installs updates, highlights security updates, reads APT history, lists repositories, verifies package state, documents rollback. |
+| **Update Center** | `aureon-updates` / `aureon-update-center` | Checks and installs updates, highlights security updates, reads APT history, lists repositories, verifies package state, documents rollback. |
 | **Gaming Center** | `aureon-gaming` | Detects/installs Steam, Lutris, Wine, MangoHud, GameMode, GOverlay, DXVK, vkBasalt, OBS; GPU driver status; Vulkan diagnostics; profiles; launcher generation; Gaming Mode. |
-| **CLI** | `aureon` | `system`, `hardware`, `update`, `gaming`, `drivers`, `doctor`, `repos`, `theme`, `about`. |
+| **CLI** | `aureon` | `system`, `hardware`, `update`, `gaming`, `profile`, `drivers`, `doctor`, `repos`, `theme`, `about`; plus `aureon-benchmark`. |
 
 ## Architecture
 
 ```
 software/
-├── applications/          five PySide6 applications
+├── applications/          thirteen PySide6 apps + terminal launcher
 ├── cli/                   `aureon` and the root-only `aureon-helper`
 ├── lib/aureonlib/         shared Python library (APT, Flatpak, system, drivers,
-│                          gaming, themes, Qt widgets)
+│                          gaming, hardware, tuning, backup, cleaner,
+│                          recovery, network, themes, Qt widgets)
 ├── icons/apps/            application icons
 ├── themes/                optional color-scheme extras
 ├── debian/                multi-binary Debian source package
@@ -63,7 +74,10 @@ through `sudo -n`; the installer deletes that account and rule from the target.
 
 ```bash
 sudo apt install aureon-tools aureon-welcome aureon-software-center \
-     aureon-system-manager aureon-update-manager aureon-gaming-center
+     aureon-system-manager aureon-update-manager aureon-gaming-center \
+     aureon-control-center aureon-laptop-manager aureon-hardware-center \
+     aureon-performance-tuner aureon-network-manager aureon-backup \
+     aureon-recovery aureon-system-cleaner aureon-terminal
 ```
 
 ## Build and test
@@ -72,8 +86,8 @@ Requirements: Debian 13 (or a Debian 13 container), `debhelper`, `dpkg-dev`,
 Python 3.11+, PySide6, `python3-apt`, `python3-psutil`, `pytest`.
 
 ```bash
-python3 -m pytest -q                      # 18 tests, incl. headless Qt
-./packages/build-debs.sh out/             # builds six .deb packages
+python3 -m pytest -q                      # 26 tests, incl. headless Qt
+./packages/build-debs.sh out/             # builds fifteen .deb packages
 ```
 
 Or use the same container the ISO uses:
@@ -106,9 +120,12 @@ aureon theme accent "Canyon Gold"
 
 ## Packaging
 
-`debian/` builds six binary packages from one native source package:
+`debian/` builds fifteen binary packages from one native source package:
 `aureon-tools`, `aureon-welcome`, `aureon-software-center`,
-`aureon-system-manager`, `aureon-update-manager`, and `aureon-gaming-center`.
+`aureon-system-manager`, `aureon-update-manager`, `aureon-gaming-center`,
+`aureon-control-center`, `aureon-laptop-manager`, `aureon-hardware-center`,
+`aureon-performance-tuner`, `aureon-network-manager`, `aureon-backup`,
+`aureon-recovery`, `aureon-system-cleaner`, and `aureon-terminal`.
 All are `Architecture: all`; there are no compiled extensions.
 
 ## License

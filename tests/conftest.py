@@ -11,7 +11,9 @@ os.environ.setdefault("NO_COLOR", "1")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
 for app in ("welcome-center", "software-center", "system-manager",
-            "update-manager", "gaming-center"):
+            "update-manager", "gaming-center", "control-center",
+            "laptop-manager", "hardware-center", "performance-tuner",
+            "network-manager", "backup", "recovery", "system-cleaner"):
     sys.path.insert(0, str(ROOT / "applications" / app))
 
 import pytest

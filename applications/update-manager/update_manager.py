@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: LicenseRef-CLL-2.0
 # Copyright (c) 2026 Canyon Lake Labs
-"""Aureon Update Manager — security updates, history, repositories, verification."""
+"""Aureon Update Center — security updates, history, repositories, verification."""
 from __future__ import annotations
 
 import subprocess
@@ -25,7 +25,7 @@ from aureonlib import qt
 class UpdateManager(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Aureon Update Manager")
+        self.setWindowTitle("Aureon Update Center")
         self.resize(1040, 700)
         self.apt = aptmod.Apt()
         self.upgrades = []
@@ -36,7 +36,7 @@ class UpdateManager(QMainWindow):
         lay = QVBoxLayout(root)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-        lay.addWidget(qt.header("Update Manager",
+        lay.addWidget(qt.header("Update Center",
                                 "Security updates, package upgrades, and repository status"))
 
         top = QFrame()
@@ -130,7 +130,7 @@ class UpdateManager(QMainWindow):
 
     def install(self):
         if not self.upgrades:
-            qt.info(self, "Update Manager", "There are no updates to install.")
+            qt.info(self, "Update Center", "There are no updates to install.")
             return
         if not qt.confirm(self, "Install updates",
                           f"Install {len(self.upgrades)} update(s) now?\n\n"
@@ -274,7 +274,7 @@ class UpdateManager(QMainWindow):
         <h2>If an update causes a problem</h2>
         <p>Aureon does not automatically roll back packages. Recover deliberately:</p>
         <ol>
-          <li><b>Read the error.</b> The Update Manager and <code>aureon doctor</code> show the
+          <li><b>Read the error.</b> The Update Center and <code>aureon doctor</code> show the
               exact failing package. Most failures are a full disk or an interrupted download.</li>
           <li><b>Repair package state.</b> Run <code>sudo dpkg --configure -a</code> and
               <code>sudo apt-get -f install</code>.</li>
@@ -297,7 +297,7 @@ class UpdateManager(QMainWindow):
 
 def main() -> int:
     app = QApplication(sys.argv[:1])
-    app.setApplicationName("Aureon Update Manager")
+    app.setApplicationName("Aureon Update Center")
     app.setDesktopFileName("com.canyonlakelabs.aureon.updates")
     qt.apply_style(app)
     win = UpdateManager()

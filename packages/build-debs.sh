@@ -23,7 +23,11 @@ dpkg-buildpackage -b -us -uc -tc -d
 shopt -s nullglob
 built=(../aureon-tools_*.deb ../aureon-welcome_*.deb ../aureon-software-center_*.deb
        ../aureon-system-manager_*.deb ../aureon-update-manager_*.deb
-       ../aureon-gaming-center_*.deb)
+       ../aureon-gaming-center_*.deb ../aureon-control-center_*.deb
+       ../aureon-laptop-manager_*.deb ../aureon-hardware-center_*.deb
+       ../aureon-performance-tuner_*.deb ../aureon-network-manager_*.deb
+       ../aureon-backup_*.deb ../aureon-recovery_*.deb
+       ../aureon-system-cleaner_*.deb ../aureon-terminal_*.deb)
 ((${#built[@]})) || { echo "error: no packages were produced" >&2; exit 1; }
 cp "${built[@]}" "$OUT/"
 echo "==> Packages written to $OUT"

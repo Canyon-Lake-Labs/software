@@ -5,7 +5,7 @@
 - [ ] Welcome Center
 - [ ] Software Center
 - [ ] System Manager
-- [ ] Update Manager
+- [ ] Update Center
 - [ ] Gaming Center
 - [ ] CLI / helper
 - [ ] Packaging / CI

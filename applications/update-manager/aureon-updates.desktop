@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Aureon Update Manager
-GenericName=Update Manager
+Name=Aureon Update Center
+GenericName=Update Center
 Comment=Security updates, package upgrades, history, and repository status
 Exec=/usr/bin/aureon-updates
 Icon=aureon-updates

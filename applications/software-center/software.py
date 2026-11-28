@@ -25,6 +25,28 @@ from aureonlib import apt as aptmod
 from aureonlib import flatpak
 from aureonlib import qt
 
+SOURCES = {
+    "All sources": "",
+    "Aureon official": "aureon",
+    "Debian": "debian",
+    "Proprietary / non-free": "nonfree",
+    "Third-party": "thirdparty",
+}
+
+def _source_kind(pkg) -> str:
+    """Classify packages without hiding where they actually come from."""
+    section = (getattr(pkg, "section", "") or "").lower()
+    origin = (getattr(pkg, "origin", "") or "").lower()
+    name = getattr(pkg, "name", "")
+    if name.startswith("aureon-"):
+        return "aureon"
+    if "non-free" in section or "non-free" in origin:
+        return "nonfree"
+    if origin and not any(x in origin for x in ("debian", "aureon")):
+        return "thirdparty"
+    return "debian"
+
+
 CATEGORIES = {
     "All categories": "",
     "Games & emulation": "games",
@@ -85,6 +107,11 @@ class SoftwareCenter(QMainWindow):
             self.category.addItem(name)
         self.category.currentTextChanged.connect(lambda _: self.run_search())
         row.addWidget(self.category)
+        self.source_filter = QComboBox()
+        for name in SOURCES:
+            self.source_filter.addItem(name)
+        self.source_filter.currentTextChanged.connect(lambda _: self.run_search())
+        row.addWidget(self.source_filter)
         go = qt.button("Search", primary=True)
         go.clicked.connect(self.run_search)
         row.addWidget(go)
@@ -148,14 +175,18 @@ class SoftwareCenter(QMainWindow):
     def run_search(self):
         query = self.search.text().strip()
         section = CATEGORIES.get(self.category.currentText(), "")
+        source = SOURCES.get(self.source_filter.currentText(), "")
         self.status.setText("Searching…")
         QApplication.processEvents()
         self.results.clear()
         try:
-            matches = self.apt.search(query, section, limit=220)
+            matches = self.apt.search(query, section, limit=400)
         except Exception as exc:
             self.status.setText(f"Search failed: {exc}")
             return
+        if source:
+            matches = [p for p in matches if _source_kind(p) == source]
+        matches = matches[:220]
         for pkg in matches:
             text = pkg.name if not (pkg.installed or pkg.is_installed) else f"{pkg.name}   ✓"
             item = QListWidgetItem(text)
@@ -181,10 +212,14 @@ class SoftwareCenter(QMainWindow):
         lic = pkg.license_hint or "See /usr/share/doc/" + pkg.name + "/copyright after installation"
         desc = html.escape(pkg.description or pkg.summary)
         src = html.escape(pkg.origin or "Debian")
+        kind = _source_kind(pkg)
+        badge = {"aureon": "Aureon official", "debian": "Debian",
+                 "nonfree": "Proprietary / non-free", "thirdparty": "Third-party"}[kind]
         home = (f'<p><b>Homepage:</b> <a href="{html.escape(pkg.homepage)}">{html.escape(pkg.homepage)}</a></p>'
                 if pkg.homepage else "")
         self.details.setHtml(f"""
         <h2 style="color:#E6EDF3">{html.escape(pkg.name)}</h2>
+        <p style="color:#38E1FF"><b>{html.escape(badge)}</b></p>
         <p style="color:#8FA3B8">{html.escape(pkg.summary)}</p>
         <table cellspacing="6">
           <tr><td style="color:#8FA3B8">Version</td><td>{html.escape(pkg.version)}</td></tr>

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Laptop Manager
+Comment=Battery, power, brightness, radios, and laptop diagnostics
+Exec=aureon-laptop-manager
+Icon=aureon-laptop
+Terminal=false
+Categories=System;Settings;HardwareSettings;
+Keywords=battery;power;brightness;laptop;wifi;bluetooth;
+StartupNotify=true

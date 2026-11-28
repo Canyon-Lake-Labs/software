@@ -26,7 +26,7 @@ def run(cmd, check: bool = False, timeout: int = 30, env=None, cwd=None):
             cmd,
             capture_output=True,
             text=True,
-            timeout=timeout,
+            timeout=(timeout if timeout and timeout > 0 else None),
             env=env,
             cwd=cwd,
         )

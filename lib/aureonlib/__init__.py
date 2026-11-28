@@ -8,19 +8,19 @@ non-stdlib requirements, and both are present on every Aureon install.
 """
 from __future__ import annotations
 
-__version__ = "1.0.0"
-__codename__ = "Cascade"
+__version__ = "1.2.0"
+__codename__ = "Aurora"
 
 DISTRO_NAME = "Aureon Linux"
-DISTRO_VERSION = "1.0.0"
-DISTRO_DISPLAY = "1.0"
-DISTRO_CODENAME = "Cascade"
+DISTRO_VERSION = "1.2.0"
+DISTRO_DISPLAY = "1.2"
+DISTRO_CODENAME = "Aurora"
 PUBLISHER = "Canyon Lake Labs"
 HOMEPAGE = "https://canyonlakelabs.com/aureon"
 SUPPORT_URL = "https://github.com/Canyon-Lake-Labs/Aureon-Linux/issues"
 DOCS_URL = "https://github.com/Canyon-Lake-Labs/Aureon-Linux/tree/main/docs"
 
-ACCENT = "#1FD1C7"
-GOLD = "#E8A33D"
+ACCENT = "#38E1FF"
+GOLD = "#F0C674"
 MIST = "#E6EDF3"
 SLATE = "#8FA3B8"

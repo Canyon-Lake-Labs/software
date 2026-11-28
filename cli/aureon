@@ -36,7 +36,7 @@ NO_COLOR = bool(os.environ.get("NO_COLOR")) or not sys.stdout.isatty()
 def c(text: str, color: str) -> str:
     if NO_COLOR:
         return text
-    palette = {"teal": "\033[38;2;31;209;199m", "gold": "\033[38;2;232;163;61m",
+    palette = {"teal": "\033[38;2;56;225;255m", "gold": "\033[38;2;240;198;116m",
                "mist": "\033[38;2;230;237;243m", "slate": "\033[38;2;143;163;184m",
                "red": "\033[38;2;255;99;99m", "green": "\033[38;2;80;220;140m",
                "bold": "\033[1m", "dim": "\033[2m", "reset": "\033[0m"}
@@ -301,6 +301,42 @@ def cmd_gaming(args) -> int:
     return 0
 
 
+def cmd_profile(args) -> int:
+    path = Path("/etc/aureon/profile")
+    current = "standard"
+    try:
+        value = path.read_text().strip()
+        if value in ("minimal", "standard", "gaming"):
+            current = value
+    except OSError:
+        pass
+    if args.set:
+        if args.set not in ("minimal", "standard", "gaming"):
+            print(c("Profile must be minimal, standard, or gaming.", "red"))
+            return 2
+        if not args.yes:
+            try:
+                answer = input(f"Switch to the {args.set} profile? APT may change optional "
+                               "gaming packages. [y/N] ").strip().lower()
+            except EOFError:
+                answer = "n"
+            if answer not in ("y", "yes"):
+                print("Cancelled.")
+                return 0
+        code, out, err = util.run_privileged(
+            ["/usr/libexec/aureon-helper", "profile-set", args.set], timeout=1800)
+        print((out + err).strip())
+        return code
+    heading("Installation profile")
+    kv("Active", current)
+    kv("Marker", str(path))
+    kv("Minimal", "lean Plasma desktop and essential utilities")
+    kv("Standard", "full Aureon desktop and original applications")
+    kv("Gaming", "Standard plus MangoHud, GameMode, Lutris, Wine, and OBS")
+    print()
+    return 0
+
+
 def cmd_doctor(_args) -> int:
     heading("Aureon doctor")
     failures = 0
@@ -495,6 +531,10 @@ def main(argv=None) -> int:
     p.add_argument("component", nargs="?")
     p.add_argument("--set", metavar="PROFILE")
 
+    p = sub.add_parser("profile", help="show or change the installation profile")
+    p.add_argument("--set", metavar="PROFILE", choices=["minimal", "standard", "gaming"])
+    p.add_argument("--yes", action="store_true")
+
     sub.add_parser("doctor", help="run system health checks")
 
     p = sub.add_parser("theme", help="themes, wallpapers, accent colors")
@@ -513,6 +553,7 @@ def main(argv=None) -> int:
     handlers = {
         "system": cmd_system, "hardware": cmd_hardware, "update": cmd_update,
         "drivers": cmd_drivers, "gaming": cmd_gaming, "doctor": cmd_doctor,
+        "profile": cmd_profile,
         "repos": cmd_repos, "theme": cmd_theme,
     }
     try:

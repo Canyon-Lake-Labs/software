@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Control Center
+Comment=Central settings, status, and application hub for Aureon Linux
+Exec=aureon-control-center
+Icon=aureon-control
+Terminal=false
+Categories=System;Settings;
+Keywords=control;center;settings;aureon;
+StartupNotify=true

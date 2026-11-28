@@ -13,13 +13,13 @@ COLOR_DIRS = [Path("/usr/share/color-schemes"), Path.home() / ".local/share/colo
 WALL_DIRS = [Path("/usr/share/wallpapers"), Path.home() / ".local/share/wallpapers"]
 
 ACCENTS = {
-    "Aurora Teal": (31, 209, 199),
-    "Canyon Gold": (232, 163, 61),
+    "Aurora Cyan": (56, 225, 255),
+    "Plasma Violet": (139, 92, 246),
+    "Aurora Mint": (94, 234, 212),
+    "Canyon Gold": (240, 198, 116),
+    "Starlight": (248, 250, 252),
     "Lake Blue": (56, 152, 236),
-    "Pine Green": (46, 190, 120),
-    "Granite": (148, 163, 184),
     "Sunset Coral": (240, 113, 120),
-    "Violet": (167, 139, 250),
 }
 
 

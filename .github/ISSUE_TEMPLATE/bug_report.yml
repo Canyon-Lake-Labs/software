@@ -7,10 +7,16 @@ body:
     attributes:
       label: Component
       options:
+        - Control Center
+        - Laptop Manager
+        - Hardware Center
+        - Performance Tuner
+        - Network Manager
+        - Backup / Recovery / Cleaner
         - Welcome Center
         - Software Center
         - System Manager
-        - Update Manager
+        - Update Center
         - Gaming Center
         - aureon CLI
         - aureon-helper / packaging

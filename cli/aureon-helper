@@ -16,6 +16,8 @@ import subprocess
 import sys
 
 PKG_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]{1,80}$")
+DEV_RE = re.compile(r"^[A-Za-z0-9_.:+@-]{1,120}$")
+GOV_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
 APP_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,128}$")
 UNIT_WHITELIST = {
     "NetworkManager.service", "NetworkManager", "bluetooth.service", "bluetooth",
@@ -133,14 +135,177 @@ def main(argv: list[str]) -> int:
             fail("flatpak-remove requires a valid APP_ID")
         return run(["flatpak", "uninstall", "--system", "-y", args[0]])
 
-    if action in ("service-start", "service-stop", "service-enable", "service-disable"):
+    if action in ("service-start", "service-stop", "service-restart",
+                  "service-enable", "service-disable"):
         if len(args) != 1 or args[0] not in UNIT_WHITELIST:
             fail("service unit is not in the Aureon helper whitelist")
         verb = {
             "service-start": "start", "service-stop": "stop",
-            "service-enable": "enable", "service-disable": "disable",
+            "service-restart": "restart", "service-enable": "enable",
+            "service-disable": "disable",
         }[action]
         return run(["systemctl", verb, args[0]])
+
+    if action == "backlight-set":
+        if len(args) != 2 or not DEV_RE.match(args[0]):
+            fail("backlight-set requires DEVICE PERCENT")
+        dev = os.path.realpath(f"/sys/class/backlight/{args[0]}")
+        if not dev.startswith("/sys/devices/") or not os.path.isdir(dev):
+            fail("unknown backlight device")
+        try:
+            percent = int(args[1])
+        except ValueError:
+            fail("backlight percentage must be an integer")
+        if not 1 <= percent <= 100:
+            fail("backlight percentage must be 1..100")
+        try:
+            maximum = int(open(os.path.join(dev, "max_brightness")).read().strip())
+        except (OSError, ValueError):
+            fail("cannot read max_brightness")
+        value = max(1, round(maximum * percent / 100))
+        try:
+            with open(os.path.join(dev, "brightness"), "w") as fh:
+                fh.write(str(value))
+        except OSError as exc:
+            fail(f"cannot set brightness: {exc}")
+        print(f"backlight {args[0]} set to {percent}% ({value}/{maximum})")
+        return 0
+
+    if action == "led-set":
+        if len(args) != 2 or not DEV_RE.match(args[0]):
+            fail("led-set requires DEVICE VALUE")
+        dev = os.path.realpath(f"/sys/class/leds/{args[0]}")
+        if not dev.startswith("/sys/devices/") or not os.path.isdir(dev):
+            fail("unknown LED device")
+        try:
+            value = int(args[1])
+            maximum = int(open(os.path.join(dev, "max_brightness")).read().strip())
+        except (OSError, ValueError):
+            fail("cannot read LED capabilities")
+        if value < 0 or value > maximum:
+            fail(f"LED value must be 0..{maximum}")
+        try:
+            with open(os.path.join(dev, "brightness"), "w") as fh:
+                fh.write(str(value))
+        except OSError as exc:
+            fail(f"cannot set LED: {exc}")
+        print(f"led {args[0]} set to {value}/{maximum}")
+        return 0
+
+    if action == "cpu-governor":
+        if len(args) != 1 or not GOV_RE.match(args[0]):
+            fail("cpu-governor requires a governor name")
+        base = "/sys/devices/system/cpu/cpu0/cpufreq"
+        try:
+            available = open(os.path.join(base, "scaling_available_governors")).read().split()
+        except OSError:
+            fail("CPU frequency scaling is not exposed")
+        if args[0] not in available:
+            fail(f"governor {args[0]!r} is not supported (available: {' '.join(available)})")
+        import glob
+        for path in glob.glob("/sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_governor"):
+            try:
+                with open(path, "w") as fh:
+                    fh.write(args[0])
+            except OSError as exc:
+                fail(f"cannot write {path}: {exc}")
+        print(f"CPU governor set to {args[0]}")
+        return 0
+
+    if action == "cpu-epp":
+        if len(args) != 1 or not GOV_RE.match(args[0]):
+            fail("cpu-epp requires a preference name")
+        base = "/sys/devices/system/cpu/cpu0/cpufreq"
+        avail_path = os.path.join(base, "energy_performance_available_preferences")
+        try:
+            available = open(avail_path).read().split()
+        except OSError:
+            fail("Energy Performance Preference is not exposed")
+        if args[0] not in available:
+            fail(f"EPP {args[0]!r} is not supported (available: {' '.join(available)})")
+        import glob
+        for path in glob.glob("/sys/devices/system/cpu/cpu[0-9]*/cpufreq/energy_performance_preference"):
+            try:
+                with open(path, "w") as fh:
+                    fh.write(args[0])
+            except OSError as exc:
+                fail(f"cannot write {path}: {exc}")
+        print(f"CPU EPP set to {args[0]}")
+        return 0
+
+    if action == "power-profile":
+        if len(args) != 1 or not GOV_RE.match(args[0]):
+            fail("power-profile requires a profile name")
+        allowed = ("power-saver", "balanced", "performance")
+        if args[0] not in allowed:
+            fail("power profile must be power-saver, balanced, or performance")
+        return run(["powerprofilesctl", "set", args[0]])
+
+    if action == "smart-info":
+        if len(args) != 1 or not re.match(r"^/dev/(sd[a-z]+|nvme[0-9]+n[0-9]+|vd[a-z]+)$", args[0]):
+            fail("smart-info requires a whole block device such as /dev/sda or /dev/nvme0n1")
+        return run(["smartctl", "-j", "-H", "-A", "-i", args[0]])
+
+    if action == "journal-vacuum":
+        if len(args) != 1 or not re.match(r"^[0-9]{1,6}[KMG]$", args[0]):
+            fail("journal-vacuum requires a size such as 100M")
+        return run(["journalctl", f"--vacuum-size={args[0]}"])
+
+    if action == "apt-clean":
+        if args:
+            fail("apt-clean takes no arguments")
+        return run(["apt-get", "clean"])
+
+    if action == "grub-refresh":
+        if args:
+            fail("grub-refresh takes no arguments")
+        if os.path.exists("/usr/sbin/update-grub"):
+            return run(["/usr/sbin/update-grub"])
+        return run(["grub-mkconfig", "-o", "/boot/grub/grub.cfg"])
+
+    if action == "initramfs-rebuild":
+        if args:
+            fail("initramfs-rebuild takes no arguments")
+        return run(["update-initramfs", "-u", "-k", "all"])
+
+    if action == "bluetooth-power":
+        if len(args) != 1 or args[0] not in ("on", "off"):
+            fail("bluetooth-power requires on or off")
+        return run(["bluetoothctl", "power", args[0]])
+
+    if action == "profile-set":
+        if len(args) != 1 or args[0] not in ("minimal", "standard", "gaming"):
+            fail("profile-set requires minimal, standard, or gaming")
+        profile = args[0]
+        gaming = ["mangohud", "gamemode", "goverlay", "lutris", "wine", "wine64",
+                  "winetricks", "obs-studio", "vkbasalt", "dxvk"]
+        os.makedirs("/etc/aureon", exist_ok=True)
+        with open("/etc/aureon/profile", "w") as fh:
+            fh.write(profile + "\n")
+        def installed_pkg(name: str) -> bool:
+            # dpkg-query exits 0 for removed-but-configured packages too, so
+            # the Status field itself must say "installed".
+            proc = subprocess.run(["dpkg-query", "-W", "-f=${Status}", name],
+                                  capture_output=True, text=True)
+            return proc.returncode == 0 and proc.stdout.strip().endswith(" installed")
+
+        def has_candidate(name: str) -> bool:
+            proc = subprocess.run(["apt-cache", "policy", name],
+                                  capture_output=True, text=True, env=ENV)
+            return any(line.strip().startswith("Candidate:") and "(none)" not in line
+                       for line in proc.stdout.splitlines())
+
+        if profile == "gaming":
+            # Packages the archive does not offer (for example dxvk on some
+            # suites) must not make the whole profile switch fail.
+            missing = [p for p in gaming if not installed_pkg(p) and has_candidate(p)]
+            if missing:
+                return run(["apt-get", "install", "-y", *missing])
+            return 0
+        installed = [p for p in gaming if installed_pkg(p)]
+        if installed:
+            return run(["apt-get", "remove", "-y", *installed])
+        return 0
 
     fail(f"unknown action: {action}")
 

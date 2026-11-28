@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Recovery
+Comment=System diagnostics, GRUB refresh, package repair, and snapshots
+Exec=aureon-recovery
+Icon=aureon-recovery
+Terminal=false
+Categories=System;
+Keywords=recovery;repair;grub;snapshot;diagnostics;
+StartupNotify=true

@@ -81,7 +81,7 @@ def test_driver_licenses():
 
 def test_theme_accents():
     presets = theme.accent_presets()
-    assert presets["Aurora Teal"] == (31, 209, 199)
+    assert presets["Aurora Cyan"] == (56, 225, 255)
 
 
 def test_cli_version():
@@ -90,7 +90,7 @@ def test_cli_version():
     proc = subprocess.run([sys.executable, str(root / "cli/aureon"), "--version"],
                           capture_output=True, text=True, env=env, timeout=60)
     assert proc.returncode == 0
-    assert "Aureon Linux 1.0" in proc.stdout
+    assert "Aureon Linux 1.2" in proc.stdout
 
 
 def test_cli_about_and_system():
@@ -113,3 +113,36 @@ def test_helper_rejects_absolute_paths(tmp_path):
                           capture_output=True, text=True, timeout=30)
     # Must refuse because it is not root, or because the name is invalid.
     assert proc.returncode != 0
+
+
+def test_hardware_probes_shape():
+    from aureonlib import hardware
+    assert isinstance(hardware.batteries(), list)
+    assert isinstance(hardware.backlights(), list)
+    assert isinstance(hardware.cpu_frequency().governors, list)
+    assert isinstance(hardware.gpu_metrics(), list)
+    assert isinstance(hardware.thermal_throttle(), dict)
+
+
+def test_tuning_profiles_and_validation():
+    from aureonlib import tuning
+    profs = tuning.profiles()
+    assert set(tuning.PROFILES) <= set(profs)
+    ok, notes = tuning.validate(profs["Balanced"])
+    assert isinstance(ok, bool)
+    assert isinstance(notes, list)
+
+
+def test_cleaner_targets_are_allowlisted():
+    from aureonlib import cleaner
+    targets = cleaner.targets()
+    assert targets
+    assert len({t.key for t in targets}) == len(targets)
+    home = str(Path.home())
+    for t in targets:
+        assert t.path.startswith((home, "/var/cache/apt", "/var/log/journal"))
+
+
+def test_network_module_has_no_shell():
+    from aureonlib import network
+    assert network.ping("not a host")[0] != 0

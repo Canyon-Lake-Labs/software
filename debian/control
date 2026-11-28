@@ -46,9 +46,9 @@ Package: aureon-update-manager
 Architecture: all
 Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
  python3-pyside6.qtwidgets, ${misc:Depends}
-Description: Aureon Update Manager
- Checks for and installs system updates, presents security updates, reads
- APT history, lists repositories, verifies package state, and documents
+Description: Aureon Update Center
+ Checks for and installs signed system updates, presents security updates,
+ reads APT history, lists repositories, verifies package state, and documents
  rollback options.
 
 Package: aureon-gaming-center
@@ -60,3 +60,93 @@ Description: Aureon Gaming Center
  Detects and installs the gaming stack, manages performance profiles,
  inspects GPU drivers, runs Vulkan diagnostics, explains Proton, and
  launches Gaming Mode without altering the KDE desktop.
+
+Package: aureon-control-center
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, ${misc:Depends}
+Recommends: aureon-laptop-manager, aureon-hardware-center, aureon-network-manager,
+ aureon-backup, aureon-recovery, aureon-system-cleaner
+Description: Aureon Control Center
+ Central status and settings hub for the Aureon desktop. Shows the active
+ installation profile, security state, power state, and links to every
+ original Aureon application.
+
+Package: aureon-laptop-manager
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, python3-psutil, upower, power-profiles-daemon,
+ ${misc:Depends}
+Recommends: network-manager, bluez, bluetooth
+Description: Aureon Laptop Manager
+ Battery percentage, charging state, battery health where exposed, screen
+ brightness, keyboard backlight, power profiles, Wi-Fi and Bluetooth radios,
+ fan and thermal information, and laptop diagnostics.
+ .
+ It reads only kernel interfaces the hardware exposes and uses the fixed
+ Aureon helper for privileged writes.
+
+Package: aureon-hardware-center
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, python3-psutil, pciutils, usbutils,
+ smartmontools, ${misc:Depends}
+Recommends: mesa-utils, vulkan-tools, lm-sensors, nvme-cli
+Description: Aureon Hardware Center
+ CPU, GPU, storage, memory, thermal, fan, and driver inventory with live
+ utilisation. Includes SMART health views where the drive and permissions
+ expose them.
+
+Package: aureon-performance-tuner
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, power-profiles-daemon, ${misc:Depends}
+Description: Aureon Performance Tuner
+ Capability-gated CPU governor, energy-performance-preference, and power
+ profile selection, with thermal and GPU monitoring. Tuning is manual, never
+ applied at boot. Voltage, fan-curve, and clock-offset writes are not exposed
+ unless a future driver interface can be validated.
+
+Package: aureon-network-manager
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, python3-psutil, network-manager, iputils-ping,
+ ${misc:Depends}
+Recommends: rfkill
+Description: Aureon Network Manager
+ Wi-Fi scanning and connection, active interfaces, DNS servers,
+ NetworkManager restart, and real ping-based connectivity diagnostics.
+
+Package: aureon-backup
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, tar, zstd, ${misc:Depends}
+Description: Aureon Backup
+ Creates ordinary .tar.zst archives of user-selected folders and restores or
+ verifies them. No cloud service and no hidden copies.
+
+Package: aureon-recovery
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, ${misc:Depends}
+Recommends: smartmontools, snapper, btrfs-progs
+Description: Aureon Recovery
+ System checks, GRUB refresh, initramfs rebuild, package database repair,
+ NetworkManager restart, snapshot listing, and boot-entry inspection.
+
+Package: aureon-system-cleaner
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, ${misc:Depends}
+Description: Aureon System Cleaner
+ Conservative cleanup of allow-listed caches only: thumbnails, Flatpak
+ downloads, user cache, trash, browser/shader caches, APT archives, and the
+ system journal. It never deletes documents, settings, snapshots, or
+ arbitrary paths.
+
+Package: aureon-terminal
+Architecture: all
+Depends: aureon-tools, konsole, ${misc:Depends}
+Description: Aureon Terminal
+ Konsole launcher with the Aureon colour profile and a branded application
+ entry.

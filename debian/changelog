@@ -1,11 +1,13 @@
-aureon-software (1.0.0) unstable; urgency=medium
+aureon-software (1.2.0) unstable; urgency=medium
 
-  * Initial release of the Aureon application suite.
-  * aureon-tools: CLI, aureonlib, and the fixed privileged helper.
-  * aureon-welcome: first-login Welcome Center.
-  * aureon-software-center: APT/Flatpak software browser.
-  * aureon-system-manager: hardware, services, and diagnostics.
-  * aureon-update-manager: updates, history, repositories, verification.
-  * aureon-gaming-center: components, profiles, GPU, Vulkan, Gaming Mode.
+  * Aureon 1.2 "Aurora" application suite.
+  * New Control Center, Laptop Manager, Hardware Center, Performance Tuner,
+    Network Manager, Backup, Recovery, System Cleaner, and Terminal apps.
+  * Hardware, battery, backlight, radio, thermal, and tuning capability
+    detection in aureonlib.
+  * Expanded privileged helper with validated backlight/LED/governor/EPP,
+    power-profile, SMART, journal, APT, GRUB, initramfs, and profile actions.
+  * Update Manager presented as Update Center.
+  * New Aurora icon set and accents.
 
- -- Canyon Lake Labs <support@canyonlakelabs.com>  Fri, 28 Nov 2026 00:00:00 +0000
+ -- Canyon Lake Labs <support@canyonlakelabs.com>  Sat, 28 Nov 2026 12:00:00 +0000

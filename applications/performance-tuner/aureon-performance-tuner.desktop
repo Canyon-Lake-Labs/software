@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Performance Tuner
+Comment=Capability-gated CPU, power, thermal, and GPU monitoring
+Exec=aureon-performance-tuner
+Icon=aureon-tuner
+Terminal=false
+Categories=System;Settings;HardwareSettings;
+Keywords=performance;tuning;cpu;gpu;thermal;governor;
+StartupNotify=true

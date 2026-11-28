@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Hardware Center
+Comment=CPU, GPU, storage, memory, thermal, and driver information
+Exec=aureon-hardware-center
+Icon=aureon-hardware
+Terminal=false
+Categories=System;HardwareSettings;
+Keywords=hardware;cpu;gpu;ram;disk;smart;sensors;
+StartupNotify=true

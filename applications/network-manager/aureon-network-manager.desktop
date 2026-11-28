@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Network Manager
+Comment=Wi-Fi, interfaces, DNS, and network diagnostics
+Exec=aureon-network-manager
+Icon=aureon-network
+Terminal=false
+Categories=Network;System;
+Keywords=wifi;network;dns;ethernet;
+StartupNotify=true

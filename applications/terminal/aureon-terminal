@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Launch Konsole with the Aureon profile. Fall back to a generic terminal.
+if command -v konsole >/dev/null 2>&1; then
+    exec konsole --profile Aureon "$@"
+fi
+if command -v xterm >/dev/null 2>&1; then
+    exec xterm -fa "Noto Sans Mono" -fs 11 "$@"
+fi
+echo "Aureon Terminal: install konsole or xterm." >&2
+exit 127

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Terminal
+Comment=Konsole with the Aureon colour profile and system shortcuts
+Exec=aureon-terminal
+Icon=aureon-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=terminal;konsole;shell;
+StartupNotify=true

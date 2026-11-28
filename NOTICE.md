@@ -16,8 +16,9 @@ only under the conditions in section 3 of the license.
 The following original material is owned by Canyon Lake Labs and is licensed
 under the CLL License 2.0:
 
-- The Aureon Welcome Center, Software Center, System Manager, Update Manager,
-  and Gaming Center.
+- The Aureon Control Center, Laptop Manager, Hardware Center, Performance
+  Tuner, Network Manager, Backup, Recovery, System Cleaner, Terminal, Welcome
+  Center, Software Center, System Manager, Update Center, and Gaming Center.
 - The `aureon` command line and the `aureon-helper` privileged helper.
 - The `aureonlib` shared library.
 - The Aureon application icons and any original visual assets in this

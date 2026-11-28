@@ -1,0 +1,166 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
+"""Aureon benchmark — real measurements, no synthetic scores.
+
+Run on a booted live or installed system:
+    aureon-benchmark
+    aureon-benchmark --json /tmp/aureon-benchmark.json
+    aureon-benchmark --serial /dev/ttyS0
+
+The live ISO's aureon-benchmark.service calls the serial form after the
+graphical target is reached, so QEMU/KVM tests capture actual numbers.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "/usr/lib/python3/dist-packages")
+
+from aureonlib import system, util
+
+
+def _boot_seconds() -> dict:
+    code, out, _ = util.run(["/usr/bin/systemd-analyze"], timeout=20)
+    result = {"startup_total_s": None, "graphical_target_s": None, "raw": out.strip()}
+    if code != 0:
+        return result
+    m = re.search(r"= ([0-9.]+)s", out)
+    if m:
+        result["startup_total_s"] = round(float(m.group(1)), 2)
+    m = re.search(r"graphical\.target reached after ([0-9.]+)s", out)
+    if m:
+        result["graphical_target_s"] = round(float(m.group(1)), 2)
+    return result
+
+
+def _idle_cpu(seconds: float = 3.0) -> float:
+    try:
+        import psutil
+        psutil.cpu_percent(interval=None)
+        time.sleep(seconds)
+        return round(psutil.cpu_percent(interval=None), 2)
+    except Exception:
+        return 0.0
+
+
+def _running_services() -> list[str]:
+    code, out, _ = util.run(["systemctl", "list-units", "--type=service",
+                             "--state=running", "--no-legend", "--no-pager"], timeout=20)
+    return [line.split()[0] for line in out.splitlines() if line.strip()] if code == 0 else []
+
+
+def _session() -> str:
+    value = os.environ.get("XDG_SESSION_TYPE") or os.environ.get("DESKTOP_SESSION")
+    if value:
+        return value
+    # The system service has no session environment; infer the live session.
+    if Path("/run/user/999/wayland-0").exists():
+        return "wayland (live user 999)"
+    if Path("/run/user/999/.X11-unix").exists():
+        return "x11 (live user 999)"
+    return "unknown"
+
+
+def collect() -> dict:
+    # Let the desktop settle before sampling. The service already waits, but
+    # manual runs should be comparable.
+    time.sleep(2)
+    mem = system.memory_info()
+    cpu = system.cpu_info()
+    boot = _boot_seconds()
+    services = _running_services()
+    try:
+        usage = __import__("shutil").disk_usage("/")
+        disk = {"total": usage.total, "used": usage.used, "free": usage.free,
+                "percent": round(100 * usage.used / usage.total, 1)}
+    except OSError:
+        disk = {}
+    code, dpkg, _ = util.run(["dpkg-query", "-f", ".\n", "-W"], timeout=60)
+    # CLI cold-start, measured the same way on every build.
+    starts = []
+    for _ in range(5):
+        t0 = time.monotonic()
+        util.run(["/usr/bin/aureon", "--version"], timeout=20)
+        starts.append((time.monotonic() - t0) * 1000)
+    return {
+        "measured_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "distribution": system.os_info(),
+        "kernel": system.kernel()["release"],
+        "session_type": _session(),
+        "cpu": {"model": cpu.model, "cores": cpu.cores, "threads": cpu.threads,
+                "idle_percent": _idle_cpu()},
+        "memory": {"total": mem.total, "used": mem.used, "available": mem.available,
+                   "percent": mem.percent, "swap_total": mem.swap_total,
+                   "swap_used": mem.swap_used},
+        "boot": boot,
+        "services": {"running_count": len(services), "names": services},
+        "disk": disk,
+        "packages": {"installed": dpkg.count("\n") if code == 0 else None},
+        "cli_startup_ms": {"samples": [round(x, 1) for x in starts],
+                           "median": round(sorted(starts)[len(starts) // 2], 1)},
+        "notes": [
+            "Idle CPU sampled over 3 seconds with psutil after the desktop settled.",
+            "Live ISO runs in QEMU/KVM; physical laptop numbers require physical hardware.",
+            "zram/earlyoom and journald caps are enabled by default; security services are not disabled.",
+        ],
+    }
+
+
+def render(data: dict) -> str:
+    mem = data["memory"]
+    lines = [
+        "Aureon Linux benchmark",
+        f"  Measured:       {data['measured_utc']}",
+        f"  Distribution:   {data['distribution'].get('pretty', 'Aureon Linux')}",
+        f"  Kernel:         {data['kernel']}",
+        f"  Session:        {data['session_type']}",
+        f"  CPU:            {data['cpu']['model']} ({data['cpu']['cores']}C/{data['cpu']['threads']}T)",
+        f"  Idle CPU:       {data['cpu']['idle_percent']}%",
+        f"  RAM total:      {util.human_bytes(mem['total'])}",
+        f"  RAM used:       {util.human_bytes(mem['used'])} ({mem['percent']}%)",
+        f"  Swap:           {util.human_bytes(mem['swap_used'])} / {util.human_bytes(mem['swap_total'])}",
+        f"  Boot total:     {data['boot']['startup_total_s']} s",
+        f"  Graphical:      {data['boot']['graphical_target_s']} s",
+        f"  Running units:  {data['services']['running_count']}",
+        f"  Root disk:      {data['disk'].get('percent', 'n/a')}% used",
+        f"  Packages:       {data['packages']['installed']}",
+        f"  CLI startup:    {data['cli_startup_ms']['median']} ms median",
+        "",
+        "Notes:",
+    ]
+    lines += [f"  - {n}" for n in data["notes"]]
+    return "\n".join(lines)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", metavar="PATH", help="write JSON to PATH")
+    ap.add_argument("--serial", metavar="DEVICE", help="write a copy to a serial device")
+    args = ap.parse_args()
+    data = collect()
+    text = render(data)
+    print(text)
+    if args.json:
+        Path(args.json).write_text(json.dumps(data, indent=2) + "\n")
+    if args.serial:
+        try:
+            with open(args.serial, "w") as fh:
+                fh.write("\nAUREON_BENCHMARK_BEGIN\n")
+                fh.write(json.dumps(data, indent=2))
+                fh.write("\nAUREON_BENCHMARK_END\n")
+        except OSError as exc:
+            print(f"aureon-benchmark: could not write serial: {exc}", file=sys.stderr)
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
