@@ -1,6 +1,7 @@
-aureon-software (1.2.0) unstable; urgency=medium
+aureon-software (1.2.1) unstable; urgency=medium
 
-  * Aureon 1.2 "Aurora" application suite.
+  * Aureon 1.2.1 "Aurora" maintenance release.
+  * Plain Fastfetch ASCII identity and update-server configuration.
   * New Control Center, Laptop Manager, Hardware Center, Performance Tuner,
     Network Manager, Backup, Recovery, System Cleaner, and Terminal apps.
   * Hardware, battery, backlight, radio, thermal, and tuning capability

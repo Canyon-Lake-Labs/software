@@ -8,12 +8,12 @@ non-stdlib requirements, and both are present on every Aureon install.
 """
 from __future__ import annotations
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 __codename__ = "Aurora"
 
 DISTRO_NAME = "Aureon Linux"
-DISTRO_VERSION = "1.2.0"
-DISTRO_DISPLAY = "1.2"
+DISTRO_VERSION = "1.2.1"
+DISTRO_DISPLAY = "1.2.1"
 DISTRO_CODENAME = "Aurora"
 PUBLISHER = "Canyon Lake Labs"
 HOMEPAGE = "https://canyonlakelabs.com/aureon"
