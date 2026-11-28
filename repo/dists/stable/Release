@@ -1,0 +1,25 @@
+Architectures: amd64
+Codename: aurora
+Components: main
+Date: Sat, 28 Nov 2026 11:33:57 +0000
+Description: Aureon Linux 1.2.0 (Aurora) package archive
+Label: Aureon Linux
+Origin: Aureon Linux
+Suite: stable
+Version: 1.2.0
+MD5Sum:
+ 62f5c6b8887eb24bd30b21133d9454e6              220 Release
+ 8ac306972a82bf6ceebe13d52b2890f8            22448 main/binary-amd64/Packages
+ 2ec0f42c2c57e7382ba303200390e5bb             7515 main/binary-amd64/Packages.gz
+SHA1:
+ 592090e01ed53bf20c64de674e2cd4dd92648259              220 Release
+ 63598b820e231ec70c3a6508066cf8d5d91ddf4f            22448 main/binary-amd64/Packages
+ 0c30d6bb004eb4ab20d16f36f291734d7db3f859             7515 main/binary-amd64/Packages.gz
+SHA256:
+ 98f6e652dab83cc3b56200f9c84b3510a2d14ae0d633a377850ff1539a168ecb              220 Release
+ 89fa017d803f42f0b1998c00096068d64fce907553c8d884c56fbe3eb5abb5a0            22448 main/binary-amd64/Packages
+ 46319924af4c52bd1bfbcbdbd95c9b0dbbc64ab39a71d7f3740f2588d47a3361             7515 main/binary-amd64/Packages.gz
+SHA512:
+ a0b8ec000a338f06875b436b2d04eb3ae5c4cba6d162d2c3934869e7347f22d5a7116d9304183e9833a57380f4ce230cf3086715b286a1cca51c9c511987e762              220 Release
+ 908b213fd07f48d6cdefa2fcc01176dd23ebf4afdba8167c72eba301ff5c6036386b0b47be8ecc45c18bce8bf4085cab55a60a3153d1d952589f9464b0f30372            22448 main/binary-amd64/Packages
+ 6a29dab05d215bfc2f2cc9b49d9448e2c68fa7fa7bfdda84ada053d6f28716a6f5e625bc0712b12b2bbcb372ee8676a1aa91388b267a298548227ba0147833ae             7515 main/binary-amd64/Packages.gz
