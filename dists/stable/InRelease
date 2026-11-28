@@ -2,43 +2,43 @@
 Hash: SHA512
 
 Architectures: amd64
-Codename: cascade
+Codename: aurora
 Components: main
-Date: Sat, 28 Nov 2026 04:21:22 +0000
-Description: Aureon Linux 1.0.0 (Cascade) package archive
+Date: Sat, 28 Nov 2026 11:33:57 +0000
+Description: Aureon Linux 1.2.0 (Aurora) package archive
 Label: Aureon Linux
 Origin: Aureon Linux
 Suite: stable
-Version: 1.0.0
+Version: 1.2.0
 MD5Sum:
- f6474eb79f27e4b0f56b022f143a788f              222 Release
- a242cf0e3723ec7c0f0395c7d30703d6            11123 main/binary-amd64/Packages
- 73f47f0501cc81798c7e6b888a9b2d49             3993 main/binary-amd64/Packages.gz
+ 62f5c6b8887eb24bd30b21133d9454e6              220 Release
+ 8ac306972a82bf6ceebe13d52b2890f8            22448 main/binary-amd64/Packages
+ 2ec0f42c2c57e7382ba303200390e5bb             7515 main/binary-amd64/Packages.gz
 SHA1:
- 92c1394bd49bbff7eb5b75c7cefa788c3914fa7a              222 Release
- a71767278e388f910c53633b5349c4759b9f3281            11123 main/binary-amd64/Packages
- 410fb93deb571626e1aefb283ad998d8ca190ac4             3993 main/binary-amd64/Packages.gz
+ 592090e01ed53bf20c64de674e2cd4dd92648259              220 Release
+ 63598b820e231ec70c3a6508066cf8d5d91ddf4f            22448 main/binary-amd64/Packages
+ 0c30d6bb004eb4ab20d16f36f291734d7db3f859             7515 main/binary-amd64/Packages.gz
 SHA256:
- 19383471d9e1cd4b2fa49f135ac4774b9d745bfeab8d33c81ddfbcd6efaff55b              222 Release
- 3b9ccab8629742647c05d8f894812c50cbb2bc6c224ee4ac4d8df5d873cb27af            11123 main/binary-amd64/Packages
- 45a2d4b73140a3b4d677523d340ff0b2005b5b130dbf8797b6b959040e800482             3993 main/binary-amd64/Packages.gz
+ 98f6e652dab83cc3b56200f9c84b3510a2d14ae0d633a377850ff1539a168ecb              220 Release
+ 89fa017d803f42f0b1998c00096068d64fce907553c8d884c56fbe3eb5abb5a0            22448 main/binary-amd64/Packages
+ 46319924af4c52bd1bfbcbdbd95c9b0dbbc64ab39a71d7f3740f2588d47a3361             7515 main/binary-amd64/Packages.gz
 SHA512:
- 43b365286dce99177aa19aba229b79947c33c0ecdcc6ccfbf9256ac38705596efbd62f304709c665a9d116f4a74f47be34ed3662e6d4dd57a05357f4cab2d783              222 Release
- be5f46a91cac4e8c8b6f16c5b470721600f1678d48899516fbfc4656f7190beac7ee6bfbc70d91a419585458b4efe62d5b46bb33f1a73d09216ae2e44d0b6ea0            11123 main/binary-amd64/Packages
- a62c532376f60626161cdb5abd9d4310061668a7c0527d8b9c38912d173ce50ab45a883440fb0159e23dc8a012a6bd5bef3a202b9c8c959f3d929d45c6566559             3993 main/binary-amd64/Packages.gz
+ a0b8ec000a338f06875b436b2d04eb3ae5c4cba6d162d2c3934869e7347f22d5a7116d9304183e9833a57380f4ce230cf3086715b286a1cca51c9c511987e762              220 Release
+ 908b213fd07f48d6cdefa2fcc01176dd23ebf4afdba8167c72eba301ff5c6036386b0b47be8ecc45c18bce8bf4085cab55a60a3153d1d952589f9464b0f30372            22448 main/binary-amd64/Packages
+ 6a29dab05d215bfc2f2cc9b49d9448e2c68fa7fa7bfdda84ada053d6f28716a6f5e625bc0712b12b2bbcb372ee8676a1aa91388b267a298548227ba0147833ae             7515 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEE1jFlSdLP/RValxZl0u51EotocSkFAmsKVsIACgkQ0u51Eoto
-cSlbRg/8DKLaURSSdwRm8JKlTZSxFlS3U8IDnHWPwSv8dSlLXfVylMjN43LAqLcv
-sUAn7CulOmss1zlD4PSONQo4AATi9utbtCqJHDBAoSZN0YhKemib4oDEFIS+SW3+
-ef1wZZzjqyei9YJsKOUhx8tj/3t/3TWn3HkzfX99VIWOyxnJb5H5FX0lUg7/QINF
-ix4izXDphKdaTcrF3l8Wmb4di1dWREoZWTayWlnThEb1Kh7NuQu/TnsaSDUfAuoK
-lM+O/TTm9pp1J+UWSrRfTxifPvLpp3e4uLhItiD3xjjmImvtmSXWM6M70cqZ2HTi
-LoBJvWX+cYklImOiyu4cjhk7IhK2GmBAENzFXK8lZ54RkzE5l1WjKlydTvXgg0t5
-Z+r6JWO9lJEtZJtzLWE4eSeGglVMvef/X7upyEENVccH1O2yQXgf6Mb2ahGi32ad
-uoE+HV8tEvktzJ+ddUozvrjQmP+YV/KDTlrnViT3reWh4Gbu9TV3pXpNlDJgqmUx
-jXwX372C1CIVT2kAYZZ+z5AU1+0QnXCa+nLgLRkxA6GXOArzepMWl8ZH7HXqjhvU
-Pp2B7DYSGAXGQTDAVTwUJn52JBtfoNyYb+PzbNkUEmCQ52puDFldfe31PWOwG8lh
-L4Nz3iZej4jm/lhK4Gyd/8HoebmdM3vgSkVU+CW7HCUQIpQ9858=
-=RrgL
+iQIzBAEBCgAdFiEE1jFlSdLP/RValxZl0u51EotocSkFAmsKvCUACgkQ0u51Eoto
+cSkV9RAAlLNxcu2uFVD2/rJSZkEjyb04vLGq7idbepCytcsHo4Fray9IHLbKsQ6d
+WdKzZ7Kl5vpqM5J4DuVDWiFaDn+nBa2ZisQSxKcY9x3hf+Jf8GWNIFAkkvkCSAy+
+WpmeWOlHSmafXj6CHDE+eKEUWn4i5CqTXbXif4Yi0Tcp+kUHoMGS2c0VR7rG/8FW
+Vq7Eoi8nubw1Fe6V7vkreXzkS8QHhWTce5fO1k0JZcoXxqjumd7MH4UIZXIbFo5d
+HneQai8ZJ9qRqWAENdjUBcBZldp7fVMxajulgSVEqIawK7ERILYUMm69GKOfmYp6
+gfd80gzwWXDJCsOQy9cu3iOTA8VNMwsfKaghoa9XgTMZmZU3S1Eg3uSOeiS1+q+W
+gaWGTQjKbPplgGxkhW9AonKioSeCBYcfHK/e+2gDoLgedvrUlWn69eGZgUDnUsWK
+N/e+V8p7bliinJLdVrg5cqjV0CeiFgvSp3zE2rsDYUOLv9TBRivftWkqzFtkfTAR
+GtCpAeNcIdJe/nl4KpceRRZozzaIA58eXm55CaqD5Quj04FVOQPd8i6dgBpPGQut
+q6MWdUIBj6VwX+QnfyFoHi2WBDwXimat1BRVmR6mbmzQtryHqkRi9XA8lnE9I8uw
+miVMgWS3vmeagjBaClfXNnHfN1KZ3riyhgRu2IfmW1WA1CdgmD0=
+=Nf5o
 -----END PGP SIGNATURE-----
