@@ -7,10 +7,10 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 8
 Filename: pool/main/aureon-archive-keyring_1.0.0_all.deb
 Size: 2312
-MD5sum: a79bfbd873adeca8669dfcda0d3e327f
-SHA1: e3db27338f58af6699e26c3a47518dbfbf34856b
-SHA256: 8040373a6cb243cf2d005f8aed734f9cd84bf294e91804d31e067b53cf3b9603
-SHA512: 6d66b07bb2acc7511ae4daf7f6b96ee09263602155947ba1abec739694c4d2de08ea0ea7df3e4bcdbebdfddf6b19361996a3608c2b958c57e0245a7523f63a42
+MD5sum: 6388cf79050239fd13ed8f062b4e6168
+SHA1: fa592aae1571fbdb6169149b98ea8af9e5f98921
+SHA256: 104e2f1e443643d5ce1f33003824d911533ff2db0c52d6f87b9872cdd0643e75
+SHA512: eb900b295f9d0f73adc028351e5dea8b56f9a884a5f16fb94213e2300d4719c37c1882a667b08a73353270fb150309c51fe38a301ab61fe430875d5214c256c3
 Homepage: https://canyonlakelabs.com/aureon
 Description: GnuPG keyring for the Aureon Linux package archive
  Installs the public key used to verify the signed Aureon APT repository.
@@ -24,11 +24,11 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 1
 Depends: linux-image-amd64, firmware-linux, network-manager, pipewire, wireplumber, pipewire-pulse, apparmor, ufw, flatpak, sudo, pkexec, ca-certificates, grub2-common
 Filename: pool/main/aureon-base_1.0.0_all.deb
-Size: 912
-MD5sum: 4656ab0d7f998537850841ff3243e531
-SHA1: 97a6fb2605ca7a999b521d18eecb131d68e3f903
-SHA256: 7a1e024804ccbbeeb02d6766145de90b1347d236bd4b9fc68ac7ef8f5cbd2260
-SHA512: 8ab9b3cde964af842bf4ed35396e5bf4902a2022f769e4c725b3221d68ceb78c43ed740270073c4dd6ec609bc7b6c4cfa546fe66ac9f9939323dd98709392006
+Size: 908
+MD5sum: a5bc799b8037875649c9cad59d34bac6
+SHA1: cd68eea9a4e15eb290f45857aec3373bb8f56509
+SHA256: ab7d6b945293f03b2031d6d6382ca7d328c1fa3b9d14bda0d3cc83eb2c88ee58
+SHA512: e4cbbe2e7f94a88525f89bc420553234e1e8d1f2fb5e8b5bc89465ad1ad667fc4cfc7644d79097050a04c4e2a40f0719da747be93b5cad265d24a13aba95a369
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux base system metapackage
  Part of Aureon Linux, an independent Debian-based distribution
@@ -44,10 +44,10 @@ Installed-Size: 1
 Depends: aureon-base, kde-plasma-desktop, plasma-workspace, sddm, kwin-wayland, plasma-nm, plasma-pa, dolphin, konsole, xdg-desktop-portal-kde, breeze
 Filename: pool/main/aureon-desktop_1.0.0_all.deb
 Size: 884
-MD5sum: 21e71315585231691e08bc054406d0ba
-SHA1: 3a8d18ef10856a4455d097354d9c90d1d7f933b3
-SHA256: bb583103dba41603d75b3b471023f542895961d32a3328872dec8a31474342e4
-SHA512: a81a377b42ca67bc88243791b2fe2b5774dd6d3238154bcb724a1cb0c1d6341678c7185c14536048fb1a89608be1f14d27b27cb89da5ab5c88636dc261c16a4b
+MD5sum: d0457d8bc0c53e0b014feb6a3b4f78ae
+SHA1: 53613f5354eaf8a4351e54cfc372e1ffa8eaadda
+SHA256: df92c9cef3641122b1374bed1542808b82112498b3a3941b803078d587c3d2ed
+SHA512: fc9aea59a646cd827c2779a2f7bd9660427112eb032d3f5b9946a44616719b0f8a3f9ee3211cb1d51f9b971a45438e06b2df0dc0f37a07f51aee96b2220587c2
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux KDE Plasma desktop metapackage
  Part of Aureon Linux, an independent Debian-based distribution
@@ -64,11 +64,11 @@ Installed-Size: 99
 Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets
 Recommends: mangohud, gamemode, vulkan-tools, lutris, wine
 Filename: pool/main/aureon-gaming-center_1.0.0_all.deb
-Size: 66816
-MD5sum: 4cf9743d21b2af70dfdee1ae2f00793b
-SHA1: 74406e7ee7100ec9a215d6776169ac304696c0da
-SHA256: e1ba51ca70009b5bf2ce30c19df67e0f8ae01072f206ae3f49ea843dac4675d4
-SHA512: bf0597a1d59ce5948655ea6aca77beefbccabfdc20752ea6cbe6c7f155d38abf298bb4d7342bebbd4a1483ae702bc637edcf1a42f5e4d2c9fcb324aebd8b4b92
+Size: 66572
+MD5sum: 20f42fb5323dda66510ea5b71c078d24
+SHA1: 2f1eabbec9fac4a941305aa2ecde9d1f41a3bf64
+SHA256: 68b17f50f309681d90efb455a5beda7d086d0883cd6c2016b1a39cd9214f5c14
+SHA512: 04350a9bc8d09a457f398cbc70f3b1eff0eba4c3406605460719cbe3b8f1ae2854031685da5689c6982d232de755e22edf8e8cd33c9bdd05c92761b4297b53a5
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Gaming Center
  Detects and installs the gaming stack, manages performance profiles,
@@ -85,10 +85,10 @@ Installed-Size: 1
 Depends: mangohud, gamemode, goverlay, vulkan-tools, mesa-vulkan-drivers, wine, lutris, obs-studio, dxvk, vkbasalt, libvkd3d1
 Filename: pool/main/aureon-gaming_1.0.0_all.deb
 Size: 888
-MD5sum: a973a8c83cbe20c6ac5d563ef1a15d98
-SHA1: caa5f8093c93e15e4bf0e76fd9438be1920c283f
-SHA256: 5e2feeeaf6b57c3b142c93f4f706d3725843b297f7c38b7da95fe1cd41cfea41
-SHA512: 2f366e2f1cd9bf0180da300651cb0ed5007150e716f5f6b15921687ba30ef6304ad54b56e32c0589dbe38d9cc7bf4b0b65abcfffa35f8ae114fc669c6601d23e
+MD5sum: 43979c550ac74643fef71a89e82b4899
+SHA1: e2c699a7b23e1527dee60aefc9f264c9fc85f520
+SHA256: ff4863f883cbc4d12760e02ab2fc2ce8eb0f32db2a3233a5fd7abd70475516fc
+SHA512: a23e4f736fdfbee9993885873d7b3118db1397bbaad985ecd2d584b3cd9c90aae1afb4d898518a5f78fc1bc09373bc9e49eba4ace845d8a466f7d878eba627ae
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux gaming stack metapackage
  Part of Aureon Linux, an independent Debian-based distribution
@@ -104,10 +104,10 @@ Installed-Size: 1
 Depends: aureon-base, plasma-desktop, kwin-x11, sddm
 Filename: pool/main/aureon-lowresource_1.0.0_all.deb
 Size: 844
-MD5sum: fbcfa03badd38d239a7adc4a14c3b45f
-SHA1: 5ba9ef9d4dbf77c808301a4a7d2e292005803f5e
-SHA256: f06cb7d3492da6d237d7ee402d5b156d1fd91f7c405377ebd2b0b9820de79724
-SHA512: 42cfd5b7bca617c5a5ef9a75cb46c7c7749200b42482c146f77fcf101dbcaf9f5457141b2d709389947460b4b9f10d4e9be4de6b6e7403e10e660a9a9d7142b5
+MD5sum: 8c502e379486f22e7973878fb5a408f4
+SHA1: c7393bee74b491b83159d8e67b40e9fd75177b63
+SHA256: d15867a9d669b64bc20068087fd6720d22fe73abcba560571c7c3d577a3b1b48
+SHA512: b582838eec42feecd76ce388b17da37ce78c5debf67580c39932708443a7c4736546a569bfaed0b3ebb647399475151ce282bbe0a792cdd607fbba7639a89b2e
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux low-resource profile metapackage
  Part of Aureon Linux, an independent Debian-based distribution
@@ -123,10 +123,10 @@ Installed-Size: 1
 Depends: nvidia-driver, nvidia-smi, nvidia-settings
 Filename: pool/main/aureon-nvidia_1.0.0_all.deb
 Size: 856
-MD5sum: dee75701261e6843404bea0ab4cedc1d
-SHA1: 3a27de36286103001ed4306622b5f87c4cb133b2
-SHA256: 6831a56411ee4417e1185ee183151dc73221c9cc732a7b5cb494aa064b8963d5
-SHA512: 60906e5b1447ec39ad89c0ff778e7062878ebb7c84c0a35efbb4ea56dd1a6f0dc07eeff657dbfc0ed8ef125ad6b270c397de7b4b6ac46ac62e1223d7b03b4cff
+MD5sum: e314d3e0daeb49012869c1ae64152136
+SHA1: 2b3f69edbc72f135438f581336b04657119e0e35
+SHA256: 20830f2d6936148c914e2898d9c29fdd2ddaa180de6908521804f3e3cd34213f
+SHA512: 26679952d492cb214f01dc9beac73cb2093792592bb8577aa816228e2b494c2947290a1abb6b684c164a6a995d4b177e225e3c82a58bade3d67608e78ae5a7b1
 Homepage: https://canyonlakelabs.com/aureon
 Description: NVIDIA proprietary driver metapackage (accepts the NVIDIA EULA)
  Part of Aureon Linux, an independent Debian-based distribution
@@ -141,11 +141,11 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 4
 Depends: aureon-archive-keyring
 Filename: pool/main/aureon-repo_1.0.0_all.deb
-Size: 1332
-MD5sum: 2fe886229950ca6be0b7b937617be7f1
-SHA1: 15988f78fd7a5b0a494c6b7a67e9c6c9045ed90d
-SHA256: 9445388edfc6a6152259a00a0f369c9487e9d1dfe5b8cc29e322d5ad82137c8e
-SHA512: f093efc2c390fec41901b3a2ee143521d9020757ae2592b4b7fee44bc1ba065fece54da7b2db6e01fcb5f2060ef959831e7f0e60c03f17609307c5104d64f0bb
+Size: 1328
+MD5sum: 51543a516b3d6b820cf1f76ba52abaa7
+SHA1: faf1342ff168e4a8961d05da240d116f49b66045
+SHA256: bd122167be990fd66c412af61a8b50d0cc3e9bb668f18bec91e2671a83d59ca8
+SHA512: 9fe972350fe3f6c1397eb6b3f7d3c3bc1022e4174707a24864d46e6d1587e51c4b660842dc7c853b85cf2e8ed27d26845d05efc4b6e0883c376b32d07b78a2be
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux package repository configuration
  Adds the signed Aureon APT repository and package pinning policy.
@@ -161,11 +161,11 @@ Installed-Size: 99
 Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets
 Recommends: flatpak
 Filename: pool/main/aureon-software-center_1.0.0_all.deb
-Size: 66740
-MD5sum: f9ed40ba681303f910d29b3754082236
-SHA1: 1c84442d526b3f19efac08ddc95f47e4bb34042a
-SHA256: 7cca02db053376452a0fe2b6aa2b41e3739bc39f1a76c3d8f3c1a680262434b9
-SHA512: da27b4f8b44ca0d310b40ddc5086959d515709ad3c1404ad2649b8c399984c982365549bbf089b2c911a92a9ffde26643544ae2283293384ba4d2c787bfae9bb
+Size: 66524
+MD5sum: c7b999a97642fe4f2d6fc1c07e6c7c0a
+SHA1: a88c8dd85632c5f3bc1f6c3204a6647f85bea9b5
+SHA256: ff9ae880d260ad36eb7dcd6ef876653b3ca756edf35783fe765a4caaf85315d3
+SHA512: ce991311e2692d29dee9973f01453c48cb1831099fd50ba0c6ba1976d86be69c1fa8be8740c157cc67e95e8df619bf9e94efb12e68ab28d65cc8d0dde306d2d0
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Software Center
  Browse and search Debian APT packages and optional Flatpak applications,
@@ -181,11 +181,11 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 103
 Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets, python3-psutil, pciutils
 Filename: pool/main/aureon-system-manager_1.0.0_all.deb
-Size: 67952
-MD5sum: 413056714d334ed92a968efa475f21c0
-SHA1: 96614353e6af37b3eb3b1f48f08f0650a7f567af
-SHA256: 96a24c5c1b8d349feeca77aee7b0082402a3c7e1c48f536c9d3c800832ce7f73
-SHA512: effe5afb9b193ec0ddd04021457379b29e2ff7e14b74aa1d7b8203190eb4914155cecc6c07090f008562a49e9404e36227783edb8b68b544ffed02e69aee70de
+Size: 67728
+MD5sum: 35744fc8cad882789380ec19a09839ba
+SHA1: a329efbaea4c197c87f235167f3a3f64a522cd2f
+SHA256: 1bf2c26b718964f90d4261b575fe84627b59ee12850a0e546b248412eb0f3a62
+SHA512: 7206dbc5aa2ec104cb8458d700f2a445b7d265f328421eda8d5530a4bdb654b2270ecd02a428dd1f9d88f8faf9fe03c04df24d0812f1892d6153592d7275e472
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon System Manager
  Hardware inventory, live resource usage, storage, system services, startup
@@ -198,15 +198,15 @@ Priority: optional
 Section: utils
 Source: aureon-software
 Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
-Installed-Size: 111
+Installed-Size: 125
 Depends: python3 (>= 3.11), python3-apt, python3-psutil, pkexec
 Suggests: flatpak, konsole
 Filename: pool/main/aureon-tools_1.0.0_all.deb
-Size: 27752
-MD5sum: 5bb8507b078dc9d4f22d56500e97802b
-SHA1: b0dc981183d5ee662c41604b2b033eb7d95cd053
-SHA256: 4b4b807e7bf25b0b6edb3c4fd417a0397dc6591260fe2c681024942e26d287fa
-SHA512: bdfba25b5536a0e0841c3e62a817fc59f19d4476f1bcfb797212cf790843d7df0bc171f42c8990ad041889a694e65c2c5cb0b6083f98284eafabf75b4b7d78ae
+Size: 38616
+MD5sum: 00efe9d56e0ba9c915b61fb63dfe7cad
+SHA1: fcbc85f43c1b40fc201ad9760f1b98cd18a43bb6
+SHA256: f39e25f4a4697239158ffa902c486355c401500a1b6cce1c9a18aeea28c7096a
+SHA512: 8d608e6afb70839281a6877c26f3fa1f647d7956815aaf43e21e5be3f992efce92372c356e849c6380de0f035671dde4dfc17dd0ae9a251c60eb4fd2381a3d53
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux command line and shared system library
  Provides the `aureon` command, the shared aureonlib Python module, and the
@@ -222,11 +222,11 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 96
 Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets
 Filename: pool/main/aureon-update-manager_1.0.0_all.deb
-Size: 66616
-MD5sum: f984319520a54b5827ddd4cf7d90a308
-SHA1: f8d07302a9d40fb089af1bda4d1377c71ac2f41b
-SHA256: 57aec065f3d93def630f859d749173f602f44e824911ce49dd6a7c0ccd624f5f
-SHA512: 21151d68c082e7e51bad917f78c38bdbbd8c841f7756b24e32b531dc46e6973eb994dac437221b5136461a9a9a2e5ba5cbf6ba2b38eb7cba0f816021159a1578
+Size: 66384
+MD5sum: a69d63486e023d0591719a62c5aee1c9
+SHA1: d03ac5a2d64f6ac6c394b71f601696b500c5a16b
+SHA256: a253087cd2aa011c536a97003e5e468cf1f71c12010efb264e4631bcbaad6f18
+SHA512: 78d0cc481fb89faa229a40bf4ce0b9f621015b90ac5702c62b474efd6d34b5fdf2c2c786ae7d8a672444c31feabe56abcacc98a3ed3f2304cfc1bb191d891bc2
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Update Manager
  Checks for and installs system updates, presents security updates, reads
@@ -243,11 +243,11 @@ Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 113
 Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets
 Filename: pool/main/aureon-welcome_1.0.0_all.deb
-Size: 69512
-MD5sum: d6b751a82565db36f37ab8c508379b39
-SHA1: 31b953da23d2d5595acf97b46c1eae47687afe42
-SHA256: cda1b6ec5340b93d86282303b761d22f2d8d57f6e430eb25eea2f3969c127751
-SHA512: 0a815ee98986ba70cc57a4d33515897875c4d090a6c26d62fe2caf451219ed52034ce4dc5621fec8523d492fbe367ef824df83203ffe32dda27701eb86136b52
+Size: 69272
+MD5sum: 9ccc738966e568f88b326051f855db90
+SHA1: 3befd2974de39c79e3ef69b239bbe94030d64bbd
+SHA256: 3fc313d1ff7578a186b731a496123cfbb6524b428b5ef6191b7972b941674245
+SHA512: cf1d60440d1d1f2ce07d50012a4aa209b1ff6e860466c752b0704247082ae1c334102c8a28f08b176a3d89406e8475ed13b8471bab9915e56e27b43a48cf744d
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux Welcome Center
  First-login orientation, driver detection, recommended software, gaming
