@@ -1238,18 +1238,18 @@ Description: Aureon Linux package repository configuration
 
 Package: aureon-repo
 Architecture: all
-Version: 1.2.3
+Version: 1.2.4
 Priority: optional
 Section: misc
 Maintainer: Canyon Lake Labs <support@canyonlakelabs.com>
 Installed-Size: 4
 Depends: aureon-archive-keyring
-Filename: pool/main/aureon-repo_1.2.3_all.deb
+Filename: pool/main/aureon-repo_1.2.4_all.deb
 Size: 1448
-MD5sum: 9e2eb260e67bea084cce2ca0983fcae2
-SHA1: f7bc9aaf18b4d5484656325e14ed614fc9eacb64
-SHA256: 58f3f6898b9e832263a29920e1e7eedc44c338ce8bf810ac66afbf5874180678
-SHA512: 46d43bf6e92a71693c94e0bfa2fd5935677e655b9bac36a596499ec355648b266a900f67ba0a9d0ca2dcb266f2d8c3b67b0a4e0db14f87a1a21ecb7981bc91c5
+MD5sum: d195646259c6cb7f6d173421579d3ede
+SHA1: 38c8eaa83147dc94a735b54e12f91586982a1b25
+SHA256: c4d0dd9f36f1dcc5afb6a655e046213de56b0dc7c9cfede1c6fef092da194441
+SHA512: 622cc38e6bfb6c6af2386214ebcea78b4c14b1f7ceb2e4ef3e7ff1900fa2f4ca7a7a8ade7aa118de5d95b0d2d741d191b333d0aa8e0cc82fb1583614b9c7ee37
 Homepage: https://canyonlakelabs.com/aureon
 Description: Aureon Linux package repository configuration
  Adds the signed Aureon APT repository and package pinning policy.
