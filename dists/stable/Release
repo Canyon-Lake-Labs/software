@@ -1,25 +1,25 @@
 Architectures: amd64
 Codename: aurora
 Components: main
-Date: Sat, 28 Nov 2026 20:53:22 +0000
+Date: Sat, 28 Nov 2026 21:25:33 +0000
 Description: Aureon Linux 1.2.2 (Aurora) package archive
 Label: Aureon Linux
 Origin: Aureon Linux
 Suite: stable
 Version: 1.2.2
 MD5Sum:
- 9b7d33379b116934469d67442ac7b56c              220 Release
- 147d1470d483baaf2e96205988822cc7            22448 main/binary-amd64/Packages
- 6f31965ed166b9bbda37721157c3e1c9             7521 main/binary-amd64/Packages.gz
+ 95391c8526184b3247b63dcb66b49814              220 Release
+ 4ea26ab7a05e4b7e37e3e75a52868e2e            79181 main/binary-amd64/Packages
+ 026d44468ffa0dc74314a69e64999c91            19682 main/binary-amd64/Packages.gz
 SHA1:
- 23e2385ccbcf40ca83cd3d0a17b0db834398e291              220 Release
- d3d519e2d1f53d18e0addd8bb82b55fd1fc5e7af            22448 main/binary-amd64/Packages
- 10f19a60bf49bb1e265e30fc6388cc0e71aab63a             7521 main/binary-amd64/Packages.gz
+ ea6179de1307604ef55d80391a3fa6d00f861457              220 Release
+ a8c3526fe63a7eeac96c566b8afaf80f8754a802            79181 main/binary-amd64/Packages
+ 17377097ce56cb7e014b52310fd54012cfb5b3ce            19682 main/binary-amd64/Packages.gz
 SHA256:
- fb505d38e97bd869b9e48ba2858cc26150e672262a250fc4e6516a412bb6c819              220 Release
- 6c33182cb6132c003b4d2a8e0e0557305c9483b1ebdd9651173b64b7199c0529            22448 main/binary-amd64/Packages
- 15e9219676fb509e57fc87830b230636f98f8aa3edf393a63650cee0949ac00d             7521 main/binary-amd64/Packages.gz
+ 76d6bea9e7ba6a4e9a94d86d800a0b1cc32ee3fcefa6339822e45e16b9b20502              220 Release
+ b2347684e598eb9256fb0e1ee2002cfc3a04bb9834948bc19d59285f782ab8bc            79181 main/binary-amd64/Packages
+ 4f47bd3b5545bc70cdf073ed3db1114ca2b4362678975e194fbca0ae58154b8d            19682 main/binary-amd64/Packages.gz
 SHA512:
- 78554c60a77916e523f60bc9959b899f74a8d1facbfef27d66c26c591cbd14f3b4282af6aecba40f04cba5048027475a2b02d4c6fe18ccc97a65a8e47d13ad06              220 Release
- 74252bdb8d4f41a1653918a00ab2eecb5c1ce9c438c407d2618a77015e32ef8293ee09b15006f99f9580593dd5b90719d2cecde87ad594d44bfc51727f1e3701            22448 main/binary-amd64/Packages
- 3207eded83ab4de38577dc98c044b4dfedcaee21e6fc396c773f338d1490b7665d5ffa22c51d7249b12c9ed17b54869341f4a85c0720a2106bf0411012c39c86             7521 main/binary-amd64/Packages.gz
+ 573ba36edae9d8f55237f1d7d0dcb5d2b46f44c2a59058ff114bb82d1e99dc77fabff1592841423eee6fd0d6f84de2a54e45998106c8f34a037fc003d93fa77a              220 Release
+ 495e7c568c47c21a17408e7e67a745095711a757d3a6a603d114f0c20ee9cbdb1fa35261aea4eb90d4b632cf0b6d4aac3fd9f404c7220d2c8f01c765b9f0b3f6            79181 main/binary-amd64/Packages
+ 5faa746824c7e5dbf9022b4d39d481b21b47a96da4e8a4442251a92e81a6ffab4122d63d486cfd2549ce460fe4e25c2f5f0eeb328b9ef95312a7aec6d25de942            19682 main/binary-amd64/Packages.gz
