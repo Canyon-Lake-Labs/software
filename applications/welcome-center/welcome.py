@@ -580,7 +580,7 @@ def main(argv=None) -> int:
         return 0
     app = QApplication(sys.argv[:1])
     app.setApplicationName("Aureon Welcome Center")
-    app.setApplicationId("com.canyonlakelabs.aureon.welcome")
+    app.setDesktopFileName("com.canyonlakelabs.aureon.welcome")
     qt.apply_style(app)
     win = WelcomeWindow()
     win.show()

@@ -149,11 +149,23 @@ def launch_terminal(command: str) -> None:
             return
 
 
+_FLATPAK_APPS: set[str] | None = None
+
+
+def flatpak_apps() -> set[str]:
+    """Return installed Flatpak app IDs, cached for the process lifetime."""
+    global _FLATPAK_APPS
+    if _FLATPAK_APPS is None:
+        if not which("flatpak"):
+            _FLATPAK_APPS = set()
+        else:
+            code, out, _ = run(["flatpak", "list", "--app", "--columns=application"], timeout=5)
+            _FLATPAK_APPS = set(out.split()) if code == 0 else set()
+    return _FLATPAK_APPS
+
+
 def is_flatpak_installed(app_id: str) -> bool:
-    if not which("flatpak"):
-        return False
-    code, out, _ = run(["flatpak", "list", "--app", "--columns=application"], timeout=15)
-    return code == 0 and app_id in out.split()
+    return app_id in flatpak_apps()
 
 
 def notify(title: str, body: str, icon: str = "aureon-mark") -> None:

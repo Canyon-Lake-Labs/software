@@ -455,7 +455,7 @@ class SystemManager(QMainWindow):
 def main() -> int:
     app = QApplication(sys.argv[:1])
     app.setApplicationName("Aureon System Manager")
-    app.setApplicationId("com.canyonlakelabs.aureon.system")
+    app.setDesktopFileName("com.canyonlakelabs.aureon.system")
     qt.apply_style(app)
     win = SystemManager()
     win.show()

@@ -52,12 +52,9 @@ override_dh_auto_install:
 	install -Dm644 applications/gaming-center/aureon-gaming.desktop debian/aureon-gaming-center/usr/share/applications/aureon-gaming.desktop
 	install -Dm644 applications/gaming-center/aureon-gaming-mode.desktop debian/aureon-gaming-center/usr/share/applications/aureon-gaming-mode.desktop
 
-	# Icons (same set for every binary package; harmless duplication)
-	for pkg in aureon-welcome aureon-software-center aureon-system-manager \
-	           aureon-update-manager aureon-gaming-center; do \
-	    install -d debian/$$pkg/usr/share/icons/hicolor/256x256/apps; \
-	    install -m644 icons/apps/*.png debian/$$pkg/usr/share/icons/hicolor/256x256/apps/; \
-	done
+	# Icons live in aureon-tools so no two packages own the same path.
+	install -d debian/aureon-tools/usr/share/icons/hicolor/256x256/apps
+	install -m644 icons/apps/*.png debian/aureon-tools/usr/share/icons/hicolor/256x256/apps/
 
 override_dh_missing:
 	dh_missing --list-missing

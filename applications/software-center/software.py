@@ -393,7 +393,7 @@ class SoftwareCenter(QMainWindow):
 def main() -> int:
     app = QApplication(sys.argv[:1])
     app.setApplicationName("Aureon Software Center")
-    app.setApplicationId("com.canyonlakelabs.aureon.software")
+    app.setDesktopFileName("com.canyonlakelabs.aureon.software")
     qt.apply_style(app)
     win = SoftwareCenter()
     win.show()

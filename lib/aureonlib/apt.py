@@ -270,10 +270,14 @@ class Apt:
         return code, (out + err).strip()
 
     def check(self) -> tuple[int, str]:
-        code, out, err = util.run(["apt-get", "check"], timeout=120)
-        code2, out2, err2 = util.run(["dpkg", "--audit"], timeout=120)
-        text = (out + err + out2 + err2).strip()
-        return (0 if code == 0 and code2 == 0 else 1), text or "Package database is consistent."
+        """Read-only package database check (no APT/dpkg lock required)."""
+        code, out, err = util.run(["dpkg", "--audit"], timeout=120)
+        text = (out + err).strip()
+        if code != 0:
+            return 1, text or "dpkg --audit failed."
+        if text:
+            return 1, text
+        return 0, "Package database is consistent."
 
     def fix(self) -> tuple[int, str]:
         code, out, err = util.run(util.privileged_command([HELPER, "apt-fix"]), timeout=1800)

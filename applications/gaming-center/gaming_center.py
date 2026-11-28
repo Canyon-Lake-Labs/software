@@ -334,7 +334,7 @@ class GamingCenter(QMainWindow):
 def main() -> int:
     app = QApplication(sys.argv[:1])
     app.setApplicationName("Aureon Gaming Center")
-    app.setApplicationId("com.canyonlakelabs.aureon.gaming")
+    app.setDesktopFileName("com.canyonlakelabs.aureon.gaming")
     qt.apply_style(app)
     win = GamingCenter()
     win.show()

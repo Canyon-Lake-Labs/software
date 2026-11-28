@@ -372,7 +372,7 @@ def cmd_doctor(_args) -> int:
     apparmor = util.read("/sys/module/apparmor/parameters/enabled").strip()
     ok("AppArmor", "enabled") if apparmor == "Y" else warn("AppArmor", "not enabled")
 
-    if util.which("ufw"):
+    if util.which("ufw") or Path("/usr/sbin/ufw").exists():
         code, out, _ = util.run(["systemctl", "is-active", "ufw"], timeout=10)
         ok("Firewall (ufw)", out.strip()) if code == 0 else warn("Firewall (ufw)", out.strip() or "inactive")
     else:

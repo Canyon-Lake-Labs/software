@@ -298,7 +298,7 @@ class UpdateManager(QMainWindow):
 def main() -> int:
     app = QApplication(sys.argv[:1])
     app.setApplicationName("Aureon Update Manager")
-    app.setApplicationId("com.canyonlakelabs.aureon.updates")
+    app.setDesktopFileName("com.canyonlakelabs.aureon.updates")
     qt.apply_style(app)
     win = UpdateManager()
     win.show()

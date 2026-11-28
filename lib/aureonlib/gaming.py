@@ -7,6 +7,7 @@ import json
 import os
 import shlex
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -74,20 +75,27 @@ def _apt_installed(pkg: str) -> bool:
     return code == 0 and "install ok installed" in out
 
 
-def components() -> list[Component]:
+_COMPONENTS_CACHE: tuple[float, list[Component]] | None = None
+
+
+def components(force: bool = False) -> list[Component]:
+    global _COMPONENTS_CACHE
+    if not force and _COMPONENTS_CACHE and time.time() - _COMPONENTS_CACHE[0] < 30:
+        return list(_COMPONENTS_CACHE[1])
     flat_ok = bool(util.which("flatpak"))
     out: list[Component] = []
     for key, label, kind, ident, desc in COMPONENTS:
         if kind == "apt":
             installed = _apt_installed(ident)
-            code, _, _ = util.run(["apt-cache", "show", ident], timeout=15)
-            available = code == 0
+            code, policy, _ = util.run(["apt-cache", "policy", ident], timeout=10)
+            available = code == 0 and "Candidate:" in policy and "(none)" not in policy
             note = "" if available else "Not available in Debian 13; see the gaming guide."
         else:
             installed = util.is_flatpak_installed(ident)
             available = flat_ok
             note = "" if flat_ok else "Flatpak is not installed."
         out.append(Component(key, label, kind, ident, desc, installed, available, note))
+    _COMPONENTS_CACHE = (time.time(), list(out))
     return out
 
 
