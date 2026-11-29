@@ -36,7 +36,8 @@ SESSION_PACKAGES = {
              "xfce4-settings", "thunar", "yaru-theme-gtk", "yaru-theme-icon"],
     "ubuntu": ["gnome-shell", "gnome-session", "gnome-terminal", "nautilus",
                "gnome-control-center", "gnome-tweaks",
-               "gnome-shell-ubuntu-extensions", "yaru-theme-gtk",
+               "gnome-shell-ubuntu-extensions", "gnome-shell-extension-ubuntu-dock",
+               "yaru-theme-gtk",
                "yaru-theme-icon", "yaru-theme-gnome-shell", "yaru-theme-sound",
                "ubuntu-wallpapers"],
 }
@@ -130,11 +131,13 @@ def main(argv: list[str]) -> int:
         if len(args) != 1 or args[0] not in SESSION_PACKAGES:
             fail("desktop-session-install requires one of: xfce, ubuntu")
         # A session is a fixed package set. Never accept arbitrary package
-        # names here, and never remove or replace Plasma.
+        # names here, and never remove or replace Plasma or SDDM. Avoid
+        # recommends so GNOME cannot pull in GDM and change the login manager.
         code = run(["apt-get", "update"])
         if code != 0:
             return code
-        return run(["apt-get", "install", "-y", *SESSION_PACKAGES[args[0]]])
+        return run(["apt-get", "install", "-y", "--no-install-recommends",
+                    *SESSION_PACKAGES[args[0]]])
 
     if action == "flatpak-add-flathub":
         if args:

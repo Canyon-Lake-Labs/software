@@ -26,7 +26,7 @@ privilege boundary.
 | Application | Command | What it does |
 |---|---|---|
 | **Accounts** | `aureon-accounts` | Local users through AccountsService/PolicyKit: create, remove, display name, password, administrator role, and opt-in automatic login. |
-| **Theme Manager** | `aureon-theme-manager` | Eight complete Delfino desktop experiences with previews, dependency checks, apply, restore, reset, import/export, and per-user persistence. |
+| **Theme Manager** | `aureon-theme-manager` | Eight Delfino Plasma experiences with KDE as default, previews, dependency checks, apply, restore, reset, import/export, per-user persistence, and optional Xfce 4 / Ubuntu-style GNOME session installation. |
 | **Control Center** | `aureon-control-center` | Profile switcher, security/power/disk-encryption status, and a launcher for every Aureon tool. |
 | **Laptop Manager** | `aureon-laptop-manager` | Battery health, brightness, keyboard backlight, power profiles, Wi-Fi/Bluetooth radios, thermals, fans, and laptop diagnostics. |
 | **Hardware Center** | `aureon-hardware-center` | CPU/GPU/storage/memory inventory, live utilisation, SMART health, Vulkan/OpenGL and driver status. |
@@ -42,7 +42,7 @@ privilege boundary.
 | **System Manager** | `aureon-system` | Live CPU/RAM, CPU/GPU/storage/network/temperature inventory, service control, startup-app toggles, update status, and guided repairs. |
 | **Update Center** | `aureon-updates` / `aureon-update-center` | Checks and installs updates, highlights security updates, reads APT history, lists repositories, verifies package state, documents rollback. |
 | **Gaming Center** | `aureon-gaming` | Detects/installs Steam, Lutris, Wine, MangoHud, GameMode, GOverlay, DXVK, vkBasalt, OBS; GPU driver status; Vulkan diagnostics; profiles; launcher generation; Gaming Mode. |
-| **CLI** | `aureon` | `system`, `hardware`, `update`, `gaming`, `profile`, `drivers`, `doctor`, `repos`, `theme`, `network`, `audio`, `about`; plus `aureon-benchmark`. |
+| **CLI** | `aureon` / `aureon-session` | `system`, `hardware`, `update`, `gaming`, `profile`, `drivers`, `doctor`, `repos`, `theme`, `network`, `audio`, `about`; plus `aureon-session list|install` and `aureon-benchmark`. |
 
 ## Architecture
 

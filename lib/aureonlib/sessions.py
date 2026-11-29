@@ -43,7 +43,7 @@ SESSIONS: tuple[SessionSpec, ...] = (
         "gnome-shell",
         ("gnome-shell", "gnome-session", "gnome-terminal", "nautilus",
          "gnome-control-center", "gnome-tweaks", "gnome-shell-ubuntu-extensions",
-         "yaru-theme-gtk", "yaru-theme-icon", "yaru-theme-gnome-shell",
+         "gnome-shell-extension-ubuntu-dock", "yaru-theme-gtk", "yaru-theme-icon", "yaru-theme-gnome-shell",
          "yaru-theme-sound", "ubuntu-wallpapers"),
     ),
 )
