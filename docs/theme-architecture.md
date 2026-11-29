@@ -21,6 +21,18 @@ user scope. No privileged helper call is made; nothing here needs root.
 Every external command goes through one wrapper; user input never reaches a shell. Each step's
 real output is shown in the GUI.
 
+## Verification records
+
+The catalog may include an optional `verification` object: `live-tested`,
+`partial` or `untested`, with a test date, environment, tested variants and
+notes. The Theme Manager shows the state as a badge and `--list --json`
+includes a summary. Imported user themes cannot certify themselves. A theme
+with only assets is not labelled live-tested.
+
+The shipped beta screenshots are real QEMU captures at 1280x800; generated
+illustrations remain under `preview_svg` and are not used as the primary
+preview.
+
 ## Restore / reset / import / export
 
 Restore previous reapplies the newest snapshot (the last 10 are kept); layout restore restarts

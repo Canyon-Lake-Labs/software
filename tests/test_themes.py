@@ -263,3 +263,100 @@ def test_theme_manager_gui_smoke(qapp, kde, monkeypatch):
     for b in (win.apply_btn, win.restore_btn, win.reset_btn, win.import_btn, win.export_btn):
         assert b.text()
     assert win.overrides() == {}
+
+
+# ---- verification status ---------------------------------------------------
+
+LIVE = {"status": "live-tested", "tested_on": "2026-11-01", "environment": "Plasma 6.2 Wayland, VM",
+        "notes": "Applied and restored."}
+
+
+def _manifest(tmp_path, ver="absent"):
+    shutil.copytree(CATALOG / "kde", tmp_path / "kde")
+    data = json.loads((tmp_path / "kde/theme.json").read_text())
+    data.pop("verification", None)
+    if ver != "absent":
+        data["verification"] = ver
+    return data, tmp_path / "kde"
+
+
+def test_verification_absent_is_untested_not_invalid(tmp_path):
+    data, root = _manifest(tmp_path)
+    assert themes.validate_manifest(data, root) == []
+    v = themes.verification(data)
+    assert v["state"] == "untested" and v["label"] == "NOT LIVE-TESTED" and not v["date"]
+
+
+def test_verification_live_and_partial(tmp_path):
+    data, root = _manifest(tmp_path, dict(LIVE, variants=["dark"]))
+    assert themes.validate_manifest(data, root) == []
+    v = themes.verification(data)
+    assert v["state"] == "live-tested" and v["label"] == "LIVE-TESTED"
+    assert (v["date"], v["variants"]) == ("2026-11-01", ["dark"]) and "Wayland" in v["environment"]
+    data["verification"] = dict(LIVE, status="partial")
+    assert themes.validate_manifest(data, root) == []
+    assert themes.verification(data)["label"] == "PARTIALLY TESTED"
+    data["verification"] = {"status": "untested", "notes": "Not yet."}
+    assert themes.validate_manifest(data, root) == []
+    assert themes.verification(data)["state"] == "untested"
+
+
+@pytest.mark.parametrize("bad", [
+    "live", [], {}, {"status": "great"},
+    {"status": "live-tested"},
+    {"status": "live-tested", "tested_on": "2026-11-01"},
+    {"status": "partial", "tested_on": "2026-13-45", "environment": "x"},
+    {"status": "live-tested", "tested_on": "2999-01-01", "environment": "x"},
+    dict(LIVE, extra="nope"),
+    dict(LIVE, notes=""),
+    dict(LIVE, environment=5),
+    dict(LIVE, variants=["nonexistent"]),
+    dict(LIVE, variants="dark"),
+    {"status": "untested", "tested_on": "2026-11-01"},
+])
+def test_verification_malformed_rejected(tmp_path, bad):
+    data, root = _manifest(tmp_path, bad)
+    errors = themes.validate_manifest(data, root)
+    assert errors and all("verification" in e for e in errors)
+    assert themes.verification(data)["state"] == "untested"
+
+
+def test_verification_summary_counts(env):
+    base = themes.discover()
+    summary = themes.verification_summary(base)
+    assert summary["live-tested"] == len(base) == 8
+    assert summary["untested"] == 0
+    a, b, c = base[:3]
+    a.data["verification"] = dict(LIVE)
+    b.data["verification"] = dict(LIVE, status="partial")
+    c.data["verification"] = {"status": "bogus"}
+    s = themes.verification_summary(base)
+    assert (s["total"], s["live-tested"], s["partial"], s["untested"]) == (8, 6, 1, 1)
+    assert a.id in s["ids"]["live-tested"] and len(s["ids"]["live-tested"]) == 6
+    assert c.id in s["ids"]["untested"]
+    assert a.verification["state"] == "live-tested"
+
+
+def test_user_import_cannot_self_certify(env, tmp_path):
+    t = themes.import_theme(_user_zip(tmp_path))
+    data = json.loads((t.path / "theme.json").read_text())
+    data["verification"] = dict(LIVE)
+    (t.path / "theme.json").write_text(json.dumps(data))
+    v = themes.get("mytheme").verification
+    assert v["state"] == "untested" and v["claimed"] == "live-tested"
+
+
+def test_theme_manager_verification_badge(qapp, kde, monkeypatch):
+    monkeypatch.setattr(themes, "plasmashell_running", lambda: True)
+    import theme_manager
+    win = theme_manager.ThemeManager()
+    assert "LIVE-TESTED" in win.badge.text()
+    assert "Tested on" in win.badge.text()
+    win.current.data["verification"] = dict(LIVE, status="partial", notes="<b>x</b>")
+    win._show_verification()
+    text = win.badge.text()
+    assert "PARTIALLY TESTED" in text and "2026-11-01" in text and "Plasma 6.2" in text
+    assert "&lt;b&gt;x" in text
+    win.current.data["verification"] = dict(LIVE)
+    win._show_verification()
+    assert "LIVE-TESTED" in win.badge.text() and "NOT" not in win.badge.text()

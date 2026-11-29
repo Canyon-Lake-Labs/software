@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import html
 import sys
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from aureonlib import qt, themes
 GROUP_TITLES = {"windows": "Windows-inspired", "ubuntu": "Ubuntu-inspired", "native": "Native"}
 DEFAULT_CHOICE = "Theme default"
 BROWSE_CHOICE = "Browse…"
+BADGE_COLOURS = {"live-tested": "#2e9d57", "partial": "#c98a00", "untested": "#7a7f87"}
 
 
 class _Log(QObject):
@@ -76,6 +78,10 @@ class ThemeManager(QMainWindow):
         self.meta = qt.label("")
         self.meta.setWordWrap(True)
         side.addWidget(self.meta)
+        self.badge = qt.label("")
+        self.badge.setTextFormat(Qt.TextFormat.RichText)
+        self.badge.setWordWrap(True)
+        side.addWidget(self.badge)
         self.deps = qt.label("")
         self.deps.setWordWrap(True)
         side.addWidget(self.deps)
@@ -190,8 +196,26 @@ class ThemeManager(QMainWindow):
                           f"Source: {t.source}")
         self.remove_btn.setVisible(t.source == "user")
         self.export_btn.setEnabled(True)
+        self._show_verification()
         self._show_deps()
         self._variant_changed()
+
+    def _show_verification(self):
+        ver = themes.verification(self.current)
+        colour = BADGE_COLOURS[ver["state"]]
+        lines = [f"<b style='color:{colour}'>{ver['label']}</b>"]
+        if ver["state"] == "untested":
+            lines.append("No live-test record: assets exist, but this theme has not been "
+                         "verified on a running desktop.")
+        if ver["date"]:
+            lines.append(f"Tested on: {html.escape(ver['date'])}")
+        if ver["environment"]:
+            lines.append(f"Environment: {html.escape(ver['environment'])}")
+        if ver["variants"]:
+            lines.append("Variants tested: " + html.escape(", ".join(ver["variants"])))
+        if ver["notes"]:
+            lines.append(f"Notes: {html.escape(ver['notes'])}")
+        self.badge.setText("<br>".join(lines))
 
     def _show_deps(self):
         dep = themes.dependencies(self.current)

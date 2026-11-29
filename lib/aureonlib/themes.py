@@ -21,6 +21,7 @@ import stat
 import tempfile
 import time
 import zipfile
+from datetime import date
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
@@ -40,6 +41,10 @@ MAX_IMPORT_BYTES = 80 * 1024 * 1024
 IMPORT_EXTS = {".json", ".js", ".colors", ".svg", ".png", ".jpg", ".jpeg", ".wav",
                ".ogg", ".theme", ".md", ".txt", ".desktop", ".qml", ".webp"}
 IMPORT_NAMES = {"colors"}  # extensionless Plasma desktoptheme colour file
+VERIFICATION_STATES = ("live-tested", "partial", "untested")
+VERIFICATION_KEYS = ("status", "tested_on", "environment", "notes", "variants")
+VERIFICATION_LABELS = {"live-tested": "LIVE-TESTED", "partial": "PARTIALLY TESTED",
+                       "untested": "NOT LIVE-TESTED"}
 KEEP_SNAPSHOTS = 10
 THEME_SOURCE_ENV = "AUREON_THEME_PATH"
 
@@ -96,6 +101,42 @@ def _need(errors, cond, msg):
     if not cond:
         errors.append(msg)
     return cond
+
+
+def _validate_verification(errors: list[str], ver, variants) -> None:
+    """Strictly check the optional ``verification`` object (absent = untested)."""
+    if not _need(errors, isinstance(ver, dict), "verification must be an object"):
+        return
+    for key in ver:
+        _need(errors, key in VERIFICATION_KEYS, f"verification.{key} is not a known field")
+    status = ver.get("status")
+    if not _need(errors, status in VERIFICATION_STATES,
+                 f"verification.status must be one of {VERIFICATION_STATES}"):
+        return
+    text = lambda v, n: isinstance(v, str) and 0 < len(v.strip()) <= n and not re.search(r"[\x00-\x1f]", v)
+    if status != "untested":
+        on = ver.get("tested_on")
+        valid = isinstance(on, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", on) is not None
+        if valid:
+            try:
+                valid = date.fromisoformat(on) <= date.today()
+            except ValueError:
+                valid = False
+        _need(errors, valid, "verification.tested_on must be a real YYYY-MM-DD date, not in the future")
+        _need(errors, text(ver.get("environment"), 200),
+              "verification.environment is required (max 200 characters)")
+    for key, limit in (("environment", 200), ("notes", 1000)):
+        if key in ver:
+            _need(errors, text(ver[key], limit), f"verification.{key} must be 1-{limit} printable characters")
+    if "tested_on" in ver and status == "untested":
+        errors.append("verification.tested_on is only allowed for live-tested or partial")
+    if "variants" in ver:
+        names = ver["variants"]
+        ok = isinstance(names, list) and names and all(isinstance(n, str) for n in names) \
+            and len(set(names)) == len(names)
+        if _need(errors, ok, "verification.variants must be a non-empty list of unique variant ids"):
+            known = variants if isinstance(variants, dict) else {}
+            _need(errors, all(n in known for n in names), "verification.variants names an unknown variant")
 
 
 def validate_manifest(data: dict, root: Path | None = None) -> list[str]:
@@ -162,6 +203,8 @@ def validate_manifest(data: dict, root: Path | None = None) -> list[str]:
               and KEY_RE.match(str(entry.get("group", ""))) and KEY_RE.match(str(entry.get("key", "")))
               and isinstance(entry.get("value"), str) and not re.search(r"[\x00-\x1f]", entry["value"]))
         _need(errors, ok, f"behavior.config[{i}] is not an allowed setting")
+    if "verification" in data:
+        _validate_verification(errors, data["verification"], variants)
     return errors
 
 
@@ -205,6 +248,53 @@ class Theme:
 
     def preview(self, variant: str | None = None) -> Path:
         return self.path / self.variants[self.variant_id(variant)]["preview"]
+
+    @property
+    def verification(self) -> dict:
+        return verification(self)
+
+
+def verification(theme: "Theme | dict") -> dict:
+    """Normalised verification status: state, label, date, environment, notes, variants.
+
+    A missing block means ``untested``. Only the shipped catalog (source ``system``) may
+    claim testing; a user-imported theme's self-reported claim is kept as ``claimed`` but
+    never displayed as verified. Presence of assets or previews never implies testing.
+    """
+    data = theme.data if isinstance(theme, Theme) else theme
+    source = theme.source if isinstance(theme, Theme) else "system"
+    raw = data.get("verification") if isinstance(data, dict) else None
+    ok = isinstance(raw, dict) and not _validation_errors_of(raw, data)
+    claimed = raw["status"] if ok else "untested"
+    state = claimed if source == "system" else "untested"
+    out = {"state": state, "label": VERIFICATION_LABELS[state], "claimed": claimed,
+           "date": "", "environment": "", "notes": "", "variants": []}
+    if ok and state != "untested":
+        out.update(date=raw.get("tested_on", ""), environment=raw.get("environment", ""),
+                   notes=raw.get("notes", ""), variants=list(raw.get("variants", [])))
+    elif ok and source != "system":
+        out["notes"] = "Imported theme: its self-reported verification is not trusted."
+    elif ok:
+        out["notes"] = raw.get("notes", "")
+    return out
+
+
+def _validation_errors_of(raw: dict, data: dict) -> list[str]:
+    errors: list[str] = []
+    _validate_verification(errors, raw, data.get("variants"))
+    return errors
+
+
+def verification_summary(items: "list[Theme] | None" = None) -> dict:
+    """Counts of live-tested / partial / untested themes plus per-theme ids."""
+    items = discover() if items is None else items
+    out = {"total": len(items), "live-tested": 0, "partial": 0, "untested": 0,
+           "ids": {"live-tested": [], "partial": [], "untested": []}}
+    for t in items:
+        state = verification(t)["state"]
+        out[state] += 1
+        out["ids"][state].append(t.id)
+    return out
 
 
 def discover(include_invalid: bool = False) -> list[Theme]:
