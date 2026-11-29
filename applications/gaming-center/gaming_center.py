@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, "/usr/lib/python3/dist-packages")
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox,
                                QFormLayout, QFrame, QHBoxLayout, QHeaderView,
                                QLabel, QLineEdit, QMainWindow, QPushButton,
@@ -20,7 +21,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBo
 
 from aureonlib import util
 from aureonlib import drivers, gaming
-from aureonlib import qt
+from aureonlib import ACCENT, GOLD, qt
 
 
 class LauncherDialog(QDialog):
@@ -63,20 +64,63 @@ class LauncherDialog(QDialog):
         super().accept()
 
 
+STYLE = f"""
+QFrame#Hero {{ background-color: #0C1420; border-bottom: 1px solid #1E2C3D; }}
+QFrame#HeroAccent {{ background-color: {ACCENT}; }}
+QFrame#Stat {{
+    background-color: #101A28;
+    border: 1px solid #1E2C3D;
+    border-radius: 12px;
+}}
+QLabel#HeroTitle {{ font-size: 26pt; font-weight: 700; color: #E6EDF3; }}
+QLabel#StatTitle {{ font-size: 9pt; font-weight: 600; color: #8FA3B8; }}
+QLabel#StatValue {{ font-size: 20pt; font-weight: 700; }}
+QLabel#StatDetail {{ font-size: 9pt; color: #8FA3B8; }}
+"""
+
+TONES = {"ok": ACCENT, "warn": GOLD, "off": "#8FA3B8", "text": "#E6EDF3"}
+
+
+class StatCard(QFrame):
+    """A status tile that shows only values handed to it from detected state."""
+
+    def __init__(self, title: str):
+        super().__init__()
+        self.setObjectName("Stat")
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(16, 12, 16, 12)
+        lay.setSpacing(2)
+        lay.addWidget(qt.label(title.upper(), "StatTitle"))
+        self.value = qt.label("…", "StatValue")
+        lay.addWidget(self.value)
+        self.detail = qt.label("", "StatDetail")
+        self.detail.setWordWrap(True)
+        lay.addWidget(self.detail)
+        lay.addStretch(1)
+
+    def set(self, value: str, detail: str, tone: str = "text"):
+        self.value.setText(value)
+        self.value.setStyleSheet(f"color: {TONES[tone]};")
+        self.detail.setText(detail)
+
+
 class GamingCenter(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Aureon Gaming Center")
         self.resize(1100, 730)
         self.components = []
+        self.busy = False
+        self.row_buttons: list[QPushButton] = []     # rebuilt on every table load
+        self.static_buttons: list[QPushButton] = []  # install buttons on other pages
+        self.steam_ok = False
 
         root = QWidget()
         self.setCentralWidget(root)
         lay = QVBoxLayout(root)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-        lay.addWidget(qt.header("Gaming Center",
-                                "Steam, Proton, MangoHud, GameMode, drivers, and performance profiles"))
+        lay.addWidget(self.build_hero())
 
         self.tabs = QTabWidget()
         lay.addWidget(self.tabs, 1)
@@ -88,11 +132,129 @@ class GamingCenter(QMainWindow):
 
         self.load_components()
 
+    # ---------------------------------------------------------------- hero
+    def build_hero(self) -> QWidget:
+        hero = QFrame()
+        hero.setObjectName("Hero")
+        outer = QVBoxLayout(hero)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        accent = QFrame()
+        accent.setObjectName("HeroAccent")
+        accent.setFixedHeight(2)
+        outer.addWidget(accent)
+
+        body = QVBoxLayout()
+        body.setContentsMargins(28, 20, 28, 20)
+        body.setSpacing(16)
+        outer.addLayout(body)
+
+        top = QHBoxLayout()
+        top.setSpacing(24)
+        titles = QVBoxLayout()
+        titles.setSpacing(4)
+        titles.addWidget(qt.label("Gaming Hub", "HeroTitle"))
+        titles.addWidget(qt.label("What is installed and detected on this system for "
+                                  "Steam, Proton, overlays, and your GPU.", "Subtitle"))
+        note = qt.label("Steam is proprietary software and is installed only after you "
+                        "confirm. The Steam client downloads from Valve at first launch.",
+                        "Muted")
+        note.setWordWrap(True)
+        titles.addSpacing(4)
+        titles.addWidget(note)
+        top.addLayout(titles, 1)
+
+        actions = QVBoxLayout()
+        actions.setSpacing(8)
+        self.hero_primary = qt.button("Install Steam", primary=True)
+        self.hero_primary.setMinimumWidth(210)
+        self.hero_primary.setMinimumHeight(40)
+        self.hero_primary.clicked.connect(self.hero_action)
+        actions.addWidget(self.hero_primary)
+        refresh = qt.button("Refresh status")
+        refresh.setMinimumWidth(210)
+        refresh.clicked.connect(self.load_components)
+        actions.addWidget(refresh)
+        self.hero_status = qt.label("", "Muted")
+        self.hero_status.setWordWrap(True)
+        actions.addWidget(self.hero_status)
+        top.addLayout(actions)
+        body.addLayout(top)
+
+        chips = QHBoxLayout()
+        chips.setSpacing(12)
+        self.chip_steam = StatCard("Steam")
+        self.chip_proton = StatCard("Proton")
+        self.chip_overlay = StatCard("MangoHud / GameMode")
+        self.chip_gpu = StatCard("GPU")
+        for chip in (self.chip_steam, self.chip_proton, self.chip_overlay, self.chip_gpu):
+            chips.addWidget(chip, 1)
+        body.addLayout(chips)
+        return hero
+
+    def refresh_hero(self):
+        self.steam_ok = gaming.steam_installed()
+        if self.steam_ok:
+            self.chip_steam.set("Installed", "Ready to launch.", "ok")
+        else:
+            self.chip_steam.set("Not installed", "Install it from here after confirming.", "warn")
+
+        versions = gaming.proton_versions()
+        if versions:
+            self.chip_proton.set(str(len(versions)), ", ".join(versions), "ok")
+        else:
+            self.chip_proton.set("None yet", "Steam installs Proton runtimes on demand.", "off")
+
+        by_key = {c.key: c for c in self.components}
+        names = [("MangoHud", "mangohud"), ("GameMode", "gamemode")]
+        have = [n for n, k in names if k in by_key and by_key[k].installed]
+        missing = [n for n, k in names if n not in have]
+        self.chip_overlay.set(
+            f"{len(have)} / {len(names)}",
+            (", ".join(have) + " installed" if have else "Neither installed")
+            + (f"; missing {', '.join(missing)}" if have and missing else ""),
+            "ok" if len(have) == len(names) else ("warn" if have else "off"))
+
+        states = drivers.detect()
+        if states:
+            first = states[0]
+            extra = f" (+{len(states) - 1} more)" if len(states) > 1 else ""
+            self.chip_gpu.set(first.vendor, f"{first.model}{extra}", "text")
+        else:
+            self.chip_gpu.set("Not detected", "No GPU reported by lspci.", "off")
+
+        self.hero_primary.setText("Launch Gaming Mode" if self.steam_ok else "Install Steam")
+        self.mode_steam_btn.setVisible(not self.steam_ok)
+        self.apply_busy()
+
+    def hero_action(self):
+        if self.steam_ok:
+            self.launch_mode()
+        else:
+            self.install("steam", "Steam")
+
+    def apply_busy(self):
+        """Disable every install entry point while a modal install is running."""
+        for btn in self.row_buttons + self.static_buttons:
+            btn.setEnabled(not self.busy)
+        self.hero_primary.setEnabled(self.steam_ok or not self.busy)
+
     # ---------------------------------------------------------- components
     def page_components(self) -> QWidget:
         page = QWidget()
         lay = QVBoxLayout(page)
-        lay.setContentsMargins(18, 16, 18, 16)
+        lay.setContentsMargins(24, 18, 24, 18)
+        lay.setSpacing(12)
+
+        summary = QHBoxLayout()
+        summary.setSpacing(12)
+        self.sum_installed = StatCard("Installed")
+        self.sum_available = StatCard("Available to install")
+        self.sum_unavailable = StatCard("Unavailable")
+        for card in (self.sum_installed, self.sum_available, self.sum_unavailable):
+            summary.addWidget(card, 1)
+        lay.addLayout(summary)
+
         note = qt.label("Install only what you need. Steam and Discord are proprietary; "
                         "Flatpak applications come from Flathub.", "Muted")
         note.setWordWrap(True)
@@ -102,7 +264,10 @@ class GamingCenter(QMainWindow):
             ["Component", "Description", "Backend", "Status", "Action"])
         self.comp_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.comp_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.comp_table.verticalHeader().setDefaultSectionSize(42)
+        self.comp_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.comp_table.setShowGrid(False)
+        self.comp_table.verticalHeader().setVisible(False)
+        self.comp_table.verticalHeader().setDefaultSectionSize(46)
         lay.addWidget(self.comp_table, 1)
         row = QHBoxLayout()
         b = qt.button("Refresh")
@@ -114,28 +279,65 @@ class GamingCenter(QMainWindow):
 
     def load_components(self):
         self.comp_table.setRowCount(0)
-        self.components = gaming.components()
+        self.row_buttons = []
+        self.components = gaming.components(force=True)
         self.comp_table.setRowCount(len(self.components))
+        counts = {"Installed": 0, "Available": 0, "Unavailable": 0}
         for i, comp in enumerate(self.components):
             self.comp_table.setItem(i, 0, QTableWidgetItem(comp.label))
             self.comp_table.setItem(i, 1, QTableWidgetItem(comp.description))
             self.comp_table.setItem(i, 2, QTableWidgetItem("Flatpak" if comp.kind == "flatpak" else "APT"))
-            status = "Installed" if comp.installed else ("Available" if comp.available else "Unavailable")
-            self.comp_table.setItem(i, 3, QTableWidgetItem(status))
             if comp.installed:
-                self.comp_table.setCellWidget(i, 4, qt.label("✓", "Accent"))
+                status, color = "Installed", ACCENT
+            elif comp.available:
+                status, color = "Available", "#E6EDF3"
+            else:
+                status, color = "Unavailable", GOLD
+            counts[status] += 1
+            item = QTableWidgetItem(f"● {status}")
+            item.setForeground(QColor(color))
+            self.comp_table.setItem(i, 3, item)
+            if comp.installed:
+                self.comp_table.setCellWidget(i, 4, qt.label("✓ Installed", "Accent"))
             elif comp.available:
                 btn = qt.button("Install")
+                btn.setEnabled(not self.busy)
                 btn.clicked.connect(lambda _=False, key=comp.key, label=comp.label:
                                     self.install(key, label))
+                self.row_buttons.append(btn)
                 self.comp_table.setCellWidget(i, 4, btn)
             else:
                 self.comp_table.setCellWidget(i, 4, qt.label(comp.note or "—", "Muted"))
+        self.sum_installed.set(str(counts["Installed"]), "already on this system", "ok")
+        self.sum_available.set(str(counts["Available"]), "ready to install",
+                               "text" if counts["Available"] else "off")
+        self.sum_unavailable.set(str(counts["Unavailable"]), "not in Debian 13 or no Flatpak",
+                                 "warn" if counts["Unavailable"] else "off")
+        self.refresh_hero()
 
     def install(self, key: str, label: str):
+        if self.busy:
+            return
+        if key == "steam":
+            if not qt.confirm(
+                    self, "Install Steam",
+                    "Steam is proprietary software from Valve. Installing it "
+                    "enables the i386 architecture, refreshes APT, and installs "
+                    "the Debian steam-installer package.\n\n"
+                    "The Steam client is downloaded from Valve on first launch. "
+                    "By continuing you agree to the Steam Subscriber Agreement.\n\n"
+                    "Install Steam now?"):
+                return
+
         def action():
             return gaming.install_component(key)
-        qt.show_output(self, f"Installing {label}", action, lambda c, m: self.load_components())
+        self.busy = True
+        self.apply_busy()
+        try:
+            qt.show_output(self, f"Installing {label}", action, lambda c, m: self.load_components())
+        finally:
+            self.busy = False
+            self.apply_busy()
 
     # ------------------------------------------------------------ profiles
     def page_profiles(self) -> QWidget:
@@ -252,6 +454,7 @@ class GamingCenter(QMainWindow):
         row.addWidget(b)
         inst = qt.button("Install Vulkan tools")
         inst.clicked.connect(lambda: self.install("vulkan", "Vulkan tools"))
+        self.static_buttons.append(inst)
         row.addWidget(inst)
         row.addStretch(1)
         lay.addLayout(row)
@@ -281,9 +484,10 @@ class GamingCenter(QMainWindow):
         launch = qt.button("Launch Gaming Mode", primary=True)
         launch.clicked.connect(self.launch_mode)
         row.addWidget(launch)
-        steam = qt.button("Install Steam")
-        steam.clicked.connect(lambda: self.install("steam", "Steam"))
-        row.addWidget(steam)
+        self.mode_steam_btn = qt.button("Install Steam")
+        self.mode_steam_btn.clicked.connect(lambda: self.install("steam", "Steam"))
+        self.static_buttons.append(self.mode_steam_btn)
+        row.addWidget(self.mode_steam_btn)
         row.addStretch(1)
         lay.addLayout(row)
 
@@ -327,6 +531,7 @@ class GamingCenter(QMainWindow):
         code, msg = gaming.launch_gaming_mode()
         if code == 0:
             self.mode_status.setText(f"Started: {msg}")
+            self.hero_status.setText(f"Started: {msg}")
         else:
             qt.info(self, "Gaming Mode", msg)
 
@@ -336,6 +541,7 @@ def main() -> int:
     app.setApplicationName("Aureon Gaming Center")
     app.setDesktopFileName("com.canyonlakelabs.aureon.gaming")
     qt.apply_style(app)
+    app.setStyleSheet(app.styleSheet() + STYLE)
     win = GamingCenter()
     win.show()
     return app.exec()

@@ -97,8 +97,13 @@ def set_radio(kind: str, enabled: bool) -> tuple[int, str]:
 def wifi_scan(rescan: bool = True) -> list[WifiNetwork]:
     args = ["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY,RATE", "device", "wifi", "list"]
     if rescan:
-        args += ["--rescan", "yes"]
-    code, out, err = util.run(args, timeout=30)
+        # NetworkManager rejects a rescan if one just happened. Fall back to
+        # the cached scan rather than telling the user there are no networks.
+        code, out, _ = util.run(args + ["--rescan", "yes"], timeout=30)
+        if code != 0:
+            code, out, _ = util.run(args, timeout=30)
+    else:
+        code, out, _ = util.run(args, timeout=30)
     if code != 0:
         return []
     seen = set()

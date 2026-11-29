@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
+# Apply Aureon's Ubuntu-style GNOME defaults for the current user. This runs
+# only inside a GNOME session and never touches KDE or Xfce settings.
+[ "${XDG_CURRENT_DESKTOP:-}" = "GNOME" ] || exit 0
+
+gsettings set org.gnome.desktop.interface gtk-theme 'Yaru-dark' 2>/dev/null || true
+gsettings set org.gnome.desktop.interface icon-theme 'Yaru' 2>/dev/null || true
+gsettings set org.gnome.desktop.interface cursor-theme 'Yaru' 2>/dev/null || true
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+gsettings set org.gnome.desktop.background picture-uri \
+  'file:///usr/share/wallpapers/aureon-delfino/contents/images/3840x2160.png' 2>/dev/null || true
+gsettings set org.gnome.desktop.background picture-uri-dark \
+  'file:///usr/share/wallpapers/aureon-delfino/contents/images/3840x2160.png' 2>/dev/null || true
+
+if command -v gnome-extensions >/dev/null 2>&1; then
+    gnome-extensions enable ubuntu-dock@ubuntu.com 2>/dev/null || true
+fi
+
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.shell.extensions.dash-to-dock dock-position 'BOTTOM' 2>/dev/null || true
+    gsettings set org.gnome.shell.extensions.dash-to-dock extend-height false 2>/dev/null || true
+    gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed false 2>/dev/null || true
+    gsettings set org.gnome.shell.extensions.dash-to-dock autohide true 2>/dev/null || true
+    gsettings set org.gnome.shell.extensions.dash-to-dock intellihide true 2>/dev/null || true
+fi

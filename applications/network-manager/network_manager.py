@@ -175,6 +175,21 @@ class NetworkManager(QMainWindow):
     def load_wifi(self):
         if not network.available():
             self.wifi_table.setRowCount(0)
+            self.status_label.setText("NetworkManager is not available.")
+            return
+        try:
+            st = network.status()
+        except Exception as exc:
+            self.status_label.setText(f"NetworkManager unavailable: {exc}")
+            self.wifi_table.setRowCount(0)
+            return
+        if not st.get("wifi"):
+            self.wifi_table.setRowCount(0)
+            self.status_label.setText("Wi-Fi is off")
+            self.diag.setPlainText(
+                "Wi-Fi is disabled. Press Enable Wi-Fi, then Scan for networks. If the "
+                "button does not turn it on, use Diagnostics → Repair Wi-Fi to clear a "
+                "soft rfkill block.")
             return
         self.status_label.setText("Scanning for Wi-Fi networks…")
         QApplication.processEvents()
@@ -190,9 +205,18 @@ class NetworkManager(QMainWindow):
                         n.security, n.rate]
                 for j, v in enumerate(vals):
                     self.wifi_table.setItem(i, j, QTableWidgetItem(str(v)))
-            if not nets:
-                self.diag.setPlainText("No Wi-Fi networks found. Check that Wi-Fi is enabled "
-                                       "and the adapter is not blocked by rfkill.")
+            if nets:
+                self.status_label.setText(
+                    f"{len(nets)} Wi-Fi network{'s' if len(nets) != 1 else ''} found")
+                self.diag.setPlainText(
+                    "Double-click a network to connect. The list comes from NetworkManager's "
+                    "real scan; hidden networks are not shown until you connect by name.")
+            else:
+                self.status_label.setText("No Wi-Fi networks found")
+                self.diag.setPlainText(
+                    "No networks were returned by NetworkManager. Check that Wi-Fi is "
+                    "enabled, the adapter is not blocked by rfkill, and the access point "
+                    "is in range. Use Diagnostics → Repair Wi-Fi for a soft block.")
         qt.run_async(work, done)
 
     def load_interfaces(self):

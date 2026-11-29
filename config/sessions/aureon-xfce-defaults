@@ -1,0 +1,12 @@
+#!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
+# Apply light-touch Aureon defaults inside an Xfce session only.
+[ "${XDG_CURRENT_DESKTOP:-}" = "XFCE" ] || exit 0
+
+if command -v xfconf-query >/dev/null 2>&1; then
+    xfconf-query -c xsettings -p /Net/ThemeName -s 'Yaru-dark' 2>/dev/null || true
+    xfconf-query -c xsettings -p /Net/IconThemeName -s 'Yaru' 2>/dev/null || true
+    xfconf-query -c xsettings -p /Gtk/CursorThemeName -s 'Yaru' 2>/dev/null || true
+    xfconf-query -c xsettings -p /Gtk/FontName -s 'Noto Sans 10' 2>/dev/null || true
+fi

@@ -13,11 +13,12 @@ sys.path.insert(0, "/usr/lib/python3/dist-packages")
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
-                               QLabel, QListWidget, QListWidgetItem, QMainWindow, QScrollArea, QSpinBox,
+from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+                               QFormLayout, QFrame, QHBoxLayout, QLabel, QListWidget,
+                               QListWidgetItem, QMainWindow, QScrollArea, QSpinBox,
                                QVBoxLayout, QWidget)
 
-from aureonlib import qt, themes
+from aureonlib import qt, sessions, themes
 
 GROUP_TITLES = {"windows": "Windows-inspired", "ubuntu": "Ubuntu-inspired", "native": "Native"}
 DEFAULT_CHOICE = "Theme default"
@@ -27,6 +28,82 @@ BADGE_COLOURS = {"live-tested": "#2e9d57", "partial": "#c98a00", "untested": "#7
 
 class _Log(QObject):
     line = Signal(str)
+
+
+class SessionsDialog(QDialog):
+    """Install optional Xfce 4 / Ubuntu-style GNOME sessions.
+
+    Installing a session never changes the running session. SDDM presents the
+    new entry after logout, while Plasma remains the system default.
+    """
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setWindowTitle("Desktop sessions")
+        self.resize(720, 560)
+        outer = QVBoxLayout(self)
+        outer.addWidget(qt.header(
+            "Desktop sessions",
+            "KDE Plasma is the default. Install Xfce 4 or Ubuntu-style GNOME for the next login."))
+        note = qt.label(
+            "These are real desktop sessions from Debian packages, not Plasma skins. "
+            "Installing one does not switch the current session. Log out, then choose "
+            "the session in the SDDM login screen. Removing Plasma is never allowed here.",
+            "Muted")
+        note.setWordWrap(True)
+        outer.addWidget(note)
+        self.body = QVBoxLayout()
+        outer.addLayout(self.body, 1)
+        box = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        box.rejected.connect(self.reject)
+        box.accepted.connect(self.accept)
+        outer.addWidget(box)
+        self.reload()
+
+    def reload(self):
+        while self.body.count():
+            item = self.body.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        for spec in sessions.status():
+            card = qt.card()
+            row = QHBoxLayout(card)
+            row.setContentsMargins(18, 14, 18, 14)
+            col = QVBoxLayout()
+            col.addWidget(qt.label(spec["name"], "Section"))
+            desc = qt.label(spec["description"], "Muted")
+            desc.setWordWrap(True)
+            col.addWidget(desc)
+            if spec["installed"]:
+                state = qt.label("Installed · choose it at the SDDM login screen", "Accent")
+            elif spec["available"]:
+                state = qt.label("Available · downloads from Debian", "Muted")
+            else:
+                state = qt.label("Unavailable · connect to the network and refresh APT", "Muted")
+            col.addWidget(state)
+            row.addLayout(col, 1)
+            if spec["available"] and not spec["installed"]:
+                btn = qt.button(f"Install {spec['name']}", primary=True)
+                btn.clicked.connect(lambda _=False, key=spec["key"], name=spec["name"]:
+                                    self.install(key, name))
+                row.addWidget(btn)
+            self.body.addWidget(card)
+        self.body.addStretch(1)
+
+    def install(self, key: str, name: str):
+        if not qt.confirm(
+                self, f"Install {name}",
+                f"Install the {name} desktop session?\n\n"
+                "This downloads Debian packages, adds the session to SDDM, and leaves "
+                "KDE Plasma installed and selected as the default. The running desktop "
+                "will not change. Log out after installation to choose the new session.\n\n"
+                "Continue?"):
+            return
+
+        def action():
+            return sessions.install(key)
+
+        qt.show_output(self, f"Installing {name}", action, lambda c, m: self.reload())
 
 
 class ThemeManager(QMainWindow):
@@ -43,8 +120,9 @@ class ThemeManager(QMainWindow):
         outer = QVBoxLayout(root)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
-        outer.addWidget(qt.header("Theme Manager",
-                                  "Eight complete desktop experiences. Every change can be undone."))
+        outer.addWidget(qt.header(
+            "Theme Manager",
+            "KDE is the default. Eight complete Plasma experiences plus optional Xfce 4 and Ubuntu-style GNOME sessions."))
         body = QWidget()
         outer.addWidget(body, 1)
         row = QHBoxLayout(body)
@@ -116,10 +194,12 @@ class ThemeManager(QMainWindow):
         self.import_btn.clicked.connect(self.import_theme)
         self.export_btn = qt.button("Export…")
         self.export_btn.clicked.connect(self.export_theme)
+        self.sessions_btn = qt.button("Desktop sessions…")
+        self.sessions_btn.clicked.connect(lambda: SessionsDialog(self).exec())
         self.remove_btn = qt.button("Remove", danger=True)
         self.remove_btn.clicked.connect(self.remove_theme)
         for b in (self.apply_btn, self.restore_btn, self.reset_btn, self.import_btn,
-                  self.export_btn, self.remove_btn):
+                  self.export_btn, self.sessions_btn, self.remove_btn):
             buttons.addWidget(b)
         buttons.addStretch(1)
         side.addLayout(buttons)

@@ -1,0 +1,44 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
+"""Install and inspect optional Aureon desktop sessions.
+
+KDE Plasma is the default and is never changed by this command. A session is
+installed as a fixed Debian package set and appears in SDDM at the next login.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+
+sys.path.insert(0, "/usr/lib/python3/dist-packages")
+
+from aureonlib import sessions
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="aureon-session")
+    sub = parser.add_subparsers(dest="action")
+    sub.add_parser("list", help="list optional sessions")
+    install = sub.add_parser("install", help="install an optional session")
+    install.add_argument("session", choices=["xfce", "ubuntu"])
+    args = parser.parse_args(argv)
+
+    if args.action == "install":
+        code, message = sessions.install(args.session)
+        print(message)
+        if code == 0:
+            print("Log out and choose the session in the SDDM login screen. "
+                  "KDE Plasma remains the default.")
+        return code
+
+    for spec in sessions.status():
+        state = "installed" if spec["installed"] else (
+            "available" if spec["available"] else "unavailable")
+        print(f"{spec['key']:8} {spec['name']:22} {state}")
+        print(f"         {spec['description']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

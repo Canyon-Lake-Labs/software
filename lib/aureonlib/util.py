@@ -79,6 +79,24 @@ def human_bytes(value: float) -> str:
     return f"{n:.1f} PiB"
 
 
+def apt_candidate(package: str) -> str:
+    """Return the APT candidate version, or "" when unavailable.
+
+    Do not search the whole policy text for "(none)": apt prints
+    "Installed: (none)" for every package that is not installed yet, even when
+    a perfectly good candidate exists. Parse the Candidate line instead.
+    """
+    code, out, _ = run(["apt-cache", "policy", package], timeout=15)
+    if code != 0:
+        return ""
+    for line in out.splitlines():
+        key, sep, value = line.partition(":")
+        if sep and key.strip() == "Candidate":
+            candidate = value.strip()
+            return "" if candidate in ("", "(none)") else candidate
+    return ""
+
+
 def is_root() -> bool:
     return os.geteuid() == 0
 

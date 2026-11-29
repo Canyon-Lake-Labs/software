@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon GNOME defaults
+Comment=Apply Aureon's Ubuntu-style GNOME theme and dock defaults
+Exec=/usr/libexec/aureon-gnome-defaults
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

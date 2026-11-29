@@ -70,7 +70,8 @@ def kde(monkeypatch, env):
 def test_catalog_has_all_eight_valid_themes(env):
     found = {t.id: t for t in themes.discover()}
     assert sorted(found) == sorted(IDS)
-    assert found["7"].data["default"] is True
+    assert found["kde"].data["default"] is True
+    assert found["7"].data["default"] is False
     groups = themes.grouped()
     assert [t.id for t in groups["native"]] == ["kde"]
     assert {t.id for t in groups["ubuntu"]} == {"ubuntu", "ubuntu-unity", "ubuntu-classic"}
@@ -186,7 +187,7 @@ def test_state_capture_and_restore_roundtrip(kde, monkeypatch, env):
 def test_reset_applies_default_theme(kde, monkeypatch):
     monkeypatch.setattr(themes, "plasmashell_running", lambda: True)
     assert themes.reset_defaults().ok
-    assert themes.current_selection()["theme"] == "7"
+    assert themes.current_selection()["theme"] == "kde"
 
 
 def _user_zip(tmp_path, mutate=None, name="mytheme"):
@@ -324,15 +325,15 @@ def test_verification_malformed_rejected(tmp_path, bad):
 def test_verification_summary_counts(env):
     base = themes.discover()
     summary = themes.verification_summary(base)
-    assert summary["live-tested"] == len(base) == 8
-    assert summary["untested"] == 0
+    assert summary["partial"] == len(base) == 8
+    assert summary["live-tested"] == 0 and summary["untested"] == 0
     a, b, c = base[:3]
     a.data["verification"] = dict(LIVE)
     b.data["verification"] = dict(LIVE, status="partial")
     c.data["verification"] = {"status": "bogus"}
     s = themes.verification_summary(base)
-    assert (s["total"], s["live-tested"], s["partial"], s["untested"]) == (8, 6, 1, 1)
-    assert a.id in s["ids"]["live-tested"] and len(s["ids"]["live-tested"]) == 6
+    assert (s["total"], s["live-tested"], s["partial"], s["untested"]) == (8, 1, 6, 1)
+    assert a.id in s["ids"]["live-tested"] and len(s["ids"]["live-tested"]) == 1
     assert c.id in s["ids"]["untested"]
     assert a.verification["state"] == "live-tested"
 
@@ -350,7 +351,7 @@ def test_theme_manager_verification_badge(qapp, kde, monkeypatch):
     monkeypatch.setattr(themes, "plasmashell_running", lambda: True)
     import theme_manager
     win = theme_manager.ThemeManager()
-    assert "LIVE-TESTED" in win.badge.text()
+    assert "PARTIALLY TESTED" in win.badge.text()
     assert "Tested on" in win.badge.text()
     win.current.data["verification"] = dict(LIVE, status="partial", notes="<b>x</b>")
     win._show_verification()

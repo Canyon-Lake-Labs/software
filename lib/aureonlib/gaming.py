@@ -87,8 +87,7 @@ def components(force: bool = False) -> list[Component]:
     for key, label, kind, ident, desc in COMPONENTS:
         if kind == "apt":
             installed = _apt_installed(ident)
-            code, policy, _ = util.run(["apt-cache", "policy", ident], timeout=10)
-            available = code == 0 and "Candidate:" in policy and "(none)" not in policy
+            available = bool(util.apt_candidate(ident))
             note = "" if available else "Not available in Debian 13; see the gaming guide."
         else:
             installed = util.is_flatpak_installed(ident)
@@ -147,19 +146,28 @@ def command_for(argv: list[str], profile: str | None = None) -> list[str]:
 
 
 def install_component(key: str) -> tuple[int, str]:
-    for comp in components():
+    global _COMPONENTS_CACHE
+    for comp in components(force=True):
         if comp.key != key:
             continue
         if comp.installed:
             return 0, f"{comp.label} is already installed."
         if comp.kind == "apt":
-            code, out, err = util.run(
-                util.privileged_command([HELPER, "apt-install", comp.identifier]), timeout=3600)
+            # Steam needs the dedicated path: it enables i386, refreshes APT,
+            # and then installs steam-installer. The generic apt-install action
+            # bypasses all three steps and fails on a clean live/install system.
+            if key == "steam":
+                argv = [HELPER, "steam-install"]
+            else:
+                argv = [HELPER, "apt-install", comp.identifier]
+            code, out, err = util.run(util.privileged_command(argv), timeout=3600)
+            _COMPONENTS_CACHE = None
             return code, (out + err).strip()
         if comp.kind == "flatpak":
             code, out, err = util.run(
                 util.privileged_command([HELPER, "flatpak-install", "flathub", comp.identifier]),
                 timeout=3600)
+            _COMPONENTS_CACHE = None
             return code, (out + err).strip()
     return 2, f"Unknown component: {key}"
 
@@ -172,7 +180,11 @@ def vulkan_summary() -> str:
 
 
 def steam_installed() -> bool:
-    return bool(util.which("steam")) or _apt_installed("steam-installer")
+    # Debian puts the steam launcher in /usr/games, which is not always on a
+    # desktop session's PATH. Do not report a successful install as missing.
+    return (bool(util.which("steam"))
+            or Path("/usr/games/steam").is_file()
+            or _apt_installed("steam-installer"))
 
 
 def proton_versions() -> list[str]:

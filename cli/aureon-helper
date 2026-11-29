@@ -31,6 +31,15 @@ DRIVER_PACKAGES = {
     "nvidia-open": ["nvidia-open-kernel-dkms", "nvidia-driver", "nvidia-settings", "nvidia-smi"],
     "cuda": ["nvidia-cuda-toolkit"],
 }
+SESSION_PACKAGES = {
+    "xfce": ["xfce4", "xfce4-goodies", "xfce4-session", "xfce4-terminal",
+             "xfce4-settings", "thunar", "yaru-theme-gtk", "yaru-theme-icon"],
+    "ubuntu": ["gnome-shell", "gnome-session", "gnome-terminal", "nautilus",
+               "gnome-control-center", "gnome-tweaks",
+               "gnome-shell-ubuntu-extensions", "yaru-theme-gtk",
+               "yaru-theme-icon", "yaru-theme-gnome-shell", "yaru-theme-sound",
+               "ubuntu-wallpapers"],
+}
 ENV = dict(os.environ, DEBIAN_FRONTEND="noninteractive", LC_ALL="C.UTF-8")
 
 
@@ -116,6 +125,16 @@ def main(argv: list[str]) -> int:
         if code != 0:
             return code
         return run(["apt-get", "install", "-y", "steam-installer"])
+
+    if action == "desktop-session-install":
+        if len(args) != 1 or args[0] not in SESSION_PACKAGES:
+            fail("desktop-session-install requires one of: xfce, ubuntu")
+        # A session is a fixed package set. Never accept arbitrary package
+        # names here, and never remove or replace Plasma.
+        code = run(["apt-get", "update"])
+        if code != 0:
+            return code
+        return run(["apt-get", "install", "-y", *SESSION_PACKAGES[args[0]]])
 
     if action == "flatpak-add-flathub":
         if args:

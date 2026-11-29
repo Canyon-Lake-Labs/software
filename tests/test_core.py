@@ -146,3 +146,15 @@ def test_cleaner_targets_are_allowlisted():
 def test_network_module_has_no_shell():
     from aureonlib import network
     assert network.ping("not a host")[0] != 0
+
+
+def test_apt_candidate_ignores_installed_none(monkeypatch):
+    from aureonlib import util
+
+    monkeypatch.setattr(util, "run", lambda argv, timeout=0: (
+        0, "pkg:\n  Installed: (none)\n  Candidate: 1.2.3\n", ""))
+    assert util.apt_candidate("pkg") == "1.2.3"
+
+    monkeypatch.setattr(util, "run", lambda argv, timeout=0: (
+        0, "pkg:\n  Installed: (none)\n  Candidate: (none)\n", ""))
+    assert util.apt_candidate("pkg") == ""

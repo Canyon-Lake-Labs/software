@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Xfce defaults
+Comment=Apply Aureon's Xfce theme defaults
+Exec=/usr/libexec/aureon-xfce-defaults
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

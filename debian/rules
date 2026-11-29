@@ -113,6 +113,11 @@ override_dh_auto_install:
 	install -m644 applications/theme-manager/theme_manager.py debian/aureon-theme-manager/usr/share/aureon/applications/
 	install -Dm755 applications/theme-manager/aureon-theme-manager debian/aureon-theme-manager/usr/bin/aureon-theme-manager
 	install -Dm644 applications/theme-manager/aureon-theme-manager.desktop debian/aureon-theme-manager/usr/share/applications/aureon-theme-manager.desktop
+	install -Dm755 cli/aureon-session debian/aureon-theme-manager/usr/bin/aureon-session
+	install -Dm755 config/sessions/aureon-gnome-defaults debian/aureon-theme-manager/usr/libexec/aureon-gnome-defaults
+	install -Dm755 config/sessions/aureon-xfce-defaults debian/aureon-theme-manager/usr/libexec/aureon-xfce-defaults
+	install -Dm644 config/sessions/aureon-gnome-defaults.desktop debian/aureon-theme-manager/etc/xdg/autostart/aureon-gnome-defaults.desktop
+	install -Dm644 config/sessions/aureon-xfce-defaults.desktop debian/aureon-theme-manager/etc/xdg/autostart/aureon-xfce-defaults.desktop
 
 	# Theme catalog lives in the Aureon-Linux repository (config/aureon/themes).
 	install -d debian/aureon-themes/usr/share/aureon/themes
