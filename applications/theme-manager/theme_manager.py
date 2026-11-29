@@ -213,7 +213,11 @@ class ThemeManager(QMainWindow):
     def reload(self, select: str = ""):
         self.list.blockSignals(True)
         self.list.clear()
-        active = themes.current_selection().get("theme")
+        selected = themes.current_selection().get("theme")
+        try:
+            target = select or selected or themes.default_theme().id
+        except themes.ThemeError:
+            target = select or selected or ""
         first = None
         for family, items in themes.grouped().items():
             if not items:
@@ -222,10 +226,10 @@ class ThemeManager(QMainWindow):
             head.setFlags(Qt.ItemFlag.NoItemFlags)
             self.list.addItem(head)
             for t in items:
-                item = QListWidgetItem(f"  {t.name}" + ("  ● active" if t.id == active else ""))
+                item = QListWidgetItem(f"  {t.name}" + ("  ● active" if t.id == selected else ""))
                 item.setData(Qt.ItemDataRole.UserRole, t.id)
                 self.list.addItem(item)
-                if first is None or t.id == (select or active):
+                if first is None or t.id == target:
                     first = item
         self.list.blockSignals(False)
         if first is not None:

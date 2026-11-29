@@ -176,8 +176,9 @@ Recommends: breeze, breeze-cursor-theme
 Description: Aureon Theme Manager
  Graphical manager for the Delfino desktop experiences: previews, dependency
  checks, asynchronous apply with real tool output, restore previous state,
- reset to default, and safe theme import and export. Uses only supported
- KDE Plasma tools and the plasmashell scripting interface.
+ reset to default, safe theme import and export, and optional Xfce 4 /
+ Ubuntu-style GNOME session installation. Uses only supported KDE Plasma
+ tools and the plasmashell scripting interface.
 
 Package: aureon-themes
 Architecture: all
