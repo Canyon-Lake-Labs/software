@@ -90,7 +90,7 @@ def test_cli_version():
     proc = subprocess.run([sys.executable, str(root / "cli/aureon"), "--version"],
                           capture_output=True, text=True, env=env, timeout=60)
     assert proc.returncode == 0
-    assert "Aureon Linux 1.2" in proc.stdout
+    assert "Aureon Linux 1.3" in proc.stdout
 
 
 def test_cli_about_and_system():

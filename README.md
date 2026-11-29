@@ -13,8 +13,9 @@ This repository contains every application Canyon Lake Labs writes for
 [Aureon Linux](https://github.com/Canyon-Lake-Labs/Aureon-Linux): Control Center,
 Laptop Manager, Hardware Center, Performance Tuner, Network Manager, Backup,
 Recovery, System Cleaner, Terminal, Welcome Center, Software Center, System
-Manager, Update Center, Gaming Center, the `aureon` command line, the privileged
-helper they share, icons, themes, Debian packaging, and tests.
+Manager, Update Center, Gaming Center, Theme Manager, Accounts, Driver Fetcher,
+the `aureon` command line, the privileged helper they share, icons, themes,
+Debian packaging, and tests. Version 1.3 targets Aureon Delfino.
 
 These are real applications, not mockups. They read live system state, call APT
 and Flatpak, write configuration, and run commands through a fixed, audited
@@ -24,6 +25,8 @@ privilege boundary.
 
 | Application | Command | What it does |
 |---|---|---|
+| **Accounts** | `aureon-accounts` | Local users through AccountsService/PolicyKit: create, remove, display name, password, administrator role, and opt-in automatic login. |
+| **Theme Manager** | `aureon-theme-manager` | Eight complete Delfino desktop experiences with previews, dependency checks, apply, restore, reset, import/export, and per-user persistence. |
 | **Control Center** | `aureon-control-center` | Profile switcher, security/power/disk-encryption status, and a launcher for every Aureon tool. |
 | **Laptop Manager** | `aureon-laptop-manager` | Battery health, brightness, keyboard backlight, power profiles, Wi-Fi/Bluetooth radios, thermals, fans, and laptop diagnostics. |
 | **Hardware Center** | `aureon-hardware-center` | CPU/GPU/storage/memory inventory, live utilisation, SMART health, Vulkan/OpenGL and driver status. |
@@ -39,7 +42,7 @@ privilege boundary.
 | **System Manager** | `aureon-system` | Live CPU/RAM, CPU/GPU/storage/network/temperature inventory, service control, startup-app toggles, update status, and guided repairs. |
 | **Update Center** | `aureon-updates` / `aureon-update-center` | Checks and installs updates, highlights security updates, reads APT history, lists repositories, verifies package state, documents rollback. |
 | **Gaming Center** | `aureon-gaming` | Detects/installs Steam, Lutris, Wine, MangoHud, GameMode, GOverlay, DXVK, vkBasalt, OBS; GPU driver status; Vulkan diagnostics; profiles; launcher generation; Gaming Mode. |
-| **CLI** | `aureon` | `system`, `hardware`, `update`, `gaming`, `profile`, `drivers`, `doctor`, `repos`, `theme`, `about`; plus `aureon-benchmark`. |
+| **CLI** | `aureon` | `system`, `hardware`, `update`, `gaming`, `profile`, `drivers`, `doctor`, `repos`, `theme`, `network`, `audio`, `about`; plus `aureon-benchmark`. |
 
 ## Architecture
 
@@ -117,6 +120,8 @@ aureon gaming mode           # Steam Big Picture with the active profile
 aureon doctor                # health checks with actionable advice
 aureon repos                 # APT sources and Flatpak remotes
 aureon theme accent "Canyon Gold"
+aureon theme experiences
+aureon theme 7
 ```
 
 ## Packaging

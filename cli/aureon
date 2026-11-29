@@ -28,7 +28,8 @@ sys.path.insert(0, "/usr/lib/python3/dist-packages")
 from aureonlib import (ACCENT, DISTRO_CODENAME, DISTRO_DISPLAY, DISTRO_NAME,
                        GOLD, GOLD as _GOLD, MIST, PUBLISHER, SLATE, SUPPORT_URL, __version__)
 from aureonlib import apt as aptmod
-from aureonlib import drivers, flatpak, gaming, system, theme, util
+from aureonlib import audio as audiomod
+from aureonlib import drivers, flatpak, gaming, network, system, theme, themes as experiences, util
 
 NO_COLOR = bool(os.environ.get("NO_COLOR")) or not sys.stdout.isatty()
 
@@ -456,7 +457,81 @@ def cmd_repos(_args) -> int:
     return 0
 
 
+def cmd_network(args) -> int:
+    if args.action == "diagnose":
+        report = network.diagnose()
+        heading("Network diagnostics")
+        kv("State", report["status"].get("state", "unknown"))
+        for check in report["checks"]:
+            mark = c("PASS", "green") if check["state"] == "ok" else (
+                c("WARN", "gold") if check["state"] == "warning" else c("FAIL", "red"))
+            print(f"  {mark} {check['name']:<24} {check['detail']}")
+        print()
+        return 0 if not any(x["state"] == "error" for x in report["checks"]) else 1
+    if args.action == "status":
+        report = network.diagnose()
+        heading("Network")
+        kv("State", report["status"].get("state", "unknown"))
+        kv("Connectivity", report["status"].get("connectivity") or "unknown")
+        kv("Wi-Fi radio", "enabled" if report["status"].get("wifi") else "disabled")
+        for d in report["devices"]:
+            kv(d["device"], f"{d['type']} · {d['state']} · {d['connection'] or 'no connection'}")
+        for s, state in report["services"].items():
+            kv(s, state)
+        print()
+        return 0
+    print("Usage: aureon network status|diagnose")
+    return 2
+
+
+def cmd_audio(args) -> int:
+    if args.action == "diagnose":
+        report = audiomod.diagnose()
+        heading("Audio diagnostics")
+        for check in report.checks:
+            mark = c("PASS", "green") if check.state == "ok" else (
+                c("WARN", "gold") if check.state == "warning" else c("FAIL", "red"))
+            print(f"  {mark} {check.name:<24} {check.detail}")
+        if report.missing_firmware:
+            print()
+            print(c("Kernel firmware requests:", "gold"))
+            for item in report.missing_firmware[:12]:
+                print(f"  {item}")
+        print()
+        return 0 if report.healthy else 1
+    if args.action == "status":
+        report = audiomod.diagnose()
+        heading("Audio")
+        for card in report.cards:
+            kv(f"Card {card.index}", f"{card.name} · {card.driver}")
+        for device in report.devices:
+            kv(device.kind[:-1].title(), ("● " if device.default else "  ") + device.name)
+        for unit, state in report.services.items():
+            kv(unit, state)
+        print()
+        return 0
+    print("Usage: aureon audio status|diagnose")
+    return 2
+
+
 def cmd_theme(args) -> int:
+    # Delfino desktop experiences. `aureon theme xp` applies the experience;
+    # `aureon theme experiences` lists them. These are different from the
+    # colour-scheme helpers below.
+    if args.action in ("experiences", "list-themes"):
+        heading("Desktop experiences")
+        for t in experiences.discover():
+            mark = " (default)" if t.data.get("default") else ""
+            print(f"  {t.id:<14} {t.name:<20} {t.data['family']}{mark}")
+        return 0
+    if args.action == "reset-experience":
+        result = experiences.reset_defaults()
+        print(result.text())
+        return 0 if result.ok else 1
+    if args.action in {t.id for t in experiences.discover()}:
+        result = experiences.apply(args.action, args.value)
+        print(result.text())
+        return 0 if result.ok else 1
     if args.action == "accent":
         presets = theme.accent_presets()
         if args.value:
@@ -537,10 +612,16 @@ def main(argv=None) -> int:
 
     sub.add_parser("doctor", help="run system health checks")
 
-    p = sub.add_parser("theme", help="themes, wallpapers, accent colors")
+    p = sub.add_parser("theme", help="desktop experiences, wallpapers, accent colors")
     p.add_argument("action", nargs="?", default="list",
-                   choices=["list", "set", "accent", "wallpaper", "dark", "light"])
+                   help="list, set, accent, wallpaper, dark, light, experiences, reset-experience, or a theme id")
     p.add_argument("value", nargs="?")
+
+    p = sub.add_parser("network", help="network status and diagnostics")
+    p.add_argument("action", nargs="?", default="status", choices=["status", "diagnose"])
+
+    p = sub.add_parser("audio", help="audio status and diagnostics")
+    p.add_argument("action", nargs="?", default="status", choices=["status", "diagnose"])
 
     sub.add_parser("repos", help="list package repositories")
     sub.add_parser("info", help="alias for about")
@@ -554,6 +635,7 @@ def main(argv=None) -> int:
         "system": cmd_system, "hardware": cmd_hardware, "update": cmd_update,
         "drivers": cmd_drivers, "gaming": cmd_gaming, "doctor": cmd_doctor,
         "profile": cmd_profile,
+        "network": cmd_network, "audio": cmd_audio,
         "repos": cmd_repos, "theme": cmd_theme,
     }
     try:

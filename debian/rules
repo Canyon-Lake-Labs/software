@@ -2,6 +2,7 @@
 # Aureon software suite packaging. Files are installed directly into the
 # binary package trees; there is no compiled extension and no Python wheel.
 export PYTHONPATH := $(CURDIR)/lib
+THEMES_SRC ?= $(CURDIR)/../Aureon-Linux/config/aureon/themes
 
 %:
 	dh $@
@@ -102,6 +103,29 @@ override_dh_auto_install:
 	install -m644 applications/system-cleaner/system_cleaner.py debian/aureon-system-cleaner/usr/share/aureon/applications/
 	install -Dm755 applications/system-cleaner/aureon-system-cleaner debian/aureon-system-cleaner/usr/bin/aureon-system-cleaner
 	install -Dm644 applications/system-cleaner/aureon-system-cleaner.desktop debian/aureon-system-cleaner/usr/share/applications/aureon-system-cleaner.desktop
+
+	install -d debian/aureon-accounts/usr/share/aureon/applications
+	install -m644 applications/accounts/accounts.py debian/aureon-accounts/usr/share/aureon/applications/
+	install -Dm755 applications/accounts/aureon-accounts debian/aureon-accounts/usr/bin/aureon-accounts
+	install -Dm644 applications/accounts/aureon-accounts.desktop debian/aureon-accounts/usr/share/applications/aureon-accounts.desktop
+
+	install -d debian/aureon-theme-manager/usr/share/aureon/applications
+	install -m644 applications/theme-manager/theme_manager.py debian/aureon-theme-manager/usr/share/aureon/applications/
+	install -Dm755 applications/theme-manager/aureon-theme-manager debian/aureon-theme-manager/usr/bin/aureon-theme-manager
+	install -Dm644 applications/theme-manager/aureon-theme-manager.desktop debian/aureon-theme-manager/usr/share/applications/aureon-theme-manager.desktop
+
+	# Theme catalog lives in the Aureon-Linux repository (config/aureon/themes).
+	install -d debian/aureon-themes/usr/share/aureon/themes
+	@if [ -d "$(THEMES_SRC)" ]; then \
+	    for t in "$(THEMES_SRC)"/*/; do \
+	        [ -f "$$t/theme.json" ] || continue; \
+	        cp -r "$$t" debian/aureon-themes/usr/share/aureon/themes/; \
+	    done; \
+	    install -m644 "$(THEMES_SRC)/README.md" debian/aureon-themes/usr/share/aureon/themes/ 2>/dev/null || true; \
+	    find debian/aureon-themes -name __pycache__ -prune -exec rm -rf {} +; \
+	else \
+	    echo "WARNING: theme catalog $(THEMES_SRC) not found; aureon-themes will be empty" >&2; \
+	fi
 
 	install -d debian/aureon-terminal/usr/share/aureon/applications
 	install -Dm755 applications/terminal/aureon-terminal debian/aureon-terminal/usr/bin/aureon-terminal

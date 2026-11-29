@@ -56,8 +56,11 @@ def available() -> bool:
 def status() -> dict:
     state = ""
     code, out, _ = util.run(["nmcli", "-t", "-f", "STATE", "general"], timeout=10)
-    if code == 0 and ":" in out:
-        state = out.split(":", 1)[1].strip()
+    if code == 0:
+        text = out.strip()
+        # Single-field terse output is sometimes just "connected" with no
+        # separator; multi-field output is "STATE:connected".
+        state = text.split(":", 1)[1].strip() if ":" in text else text
     return {
         "state": state or "unknown",
         "connectivity": _general("CONNECTIVITY"),
@@ -69,7 +72,10 @@ def status() -> dict:
 
 def _general(field: str) -> str:
     code, out, _ = util.run(["nmcli", "-t", "-f", field, "general"], timeout=10)
-    return out.split(":", 1)[1].strip() if code == 0 and ":" in out else ""
+    if code != 0:
+        return ""
+    text = out.strip()
+    return text.split(":", 1)[1].strip() if ":" in text else text
 
 
 def _radio(kind: str) -> bool:
@@ -175,3 +181,106 @@ def restart() -> tuple[int, str]:
     code, out, err = util.run(util.privileged_command(
         [HELPER, "service-restart", "NetworkManager"]), timeout=90)
     return code, (out + err).strip()
+
+
+def device_states() -> list[dict]:
+    code, out, _ = util.run(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device", "status"], timeout=10)
+    if code != 0:
+        return []
+    result = []
+    for line in out.splitlines():
+        fields = split_terse(line)
+        if len(fields) >= 4:
+            result.append({"device": fields[0], "type": fields[1],
+                           "state": fields[2], "connection": fields[3]})
+    return result
+
+
+def service_state() -> dict[str, str]:
+    result = {}
+    for unit in ("NetworkManager", "wpa_supplicant", "systemd-resolved"):
+        code, out, _ = util.run(["systemctl", "is-active", unit], timeout=5)
+        result[unit] = out.strip() if code == 0 else "inactive"
+    return result
+
+
+def rfkill_state() -> list[dict]:
+    code, out, _ = util.run(["rfkill", "--json"], timeout=10)
+    if code == 0:
+        try:
+            import json
+            data = json.loads(out)
+            entries = data.get("rfkilldevices", data) if isinstance(data, dict) else data
+            if isinstance(entries, list):
+                return [{"name": e.get("name", e.get("device", "")),
+                         "type": e.get("type", ""),
+                         "soft": bool(e.get("soft", False)),
+                         "hard": bool(e.get("hard", False))} for e in entries]
+        except (ValueError, TypeError):
+            pass
+    code, out, _ = util.run(["rfkill", "list"], timeout=10)
+    result = []
+    if code == 0:
+        for line in out.splitlines():
+            if ":" in line:
+                number, rest = line.split(":", 1)
+                result.append({"name": rest.strip(), "type": "", "soft": "soft blocked" in line,
+                               "hard": "hard blocked" in line})
+    return result
+
+
+def diagnose() -> dict:
+    status_data = status()
+    devices = device_states()
+    services_data = service_state()
+    rfkill = rfkill_state()
+    checks = []
+    wifi_devices = [d for d in devices if d["type"] == "wifi"]
+    eth_devices = [d for d in devices if d["type"] == "ethernet"]
+
+    if status_data["state"] in ("connected", "connected (local only)"):
+        checks.append({"name": "NetworkManager", "state": "ok", "detail": status_data["state"]})
+    elif status_data["state"] == "unknown":
+        checks.append({"name": "NetworkManager", "state": "error", "detail": "nmcli did not report a state"})
+    else:
+        checks.append({"name": "NetworkManager", "state": "warning", "detail": status_data["state"]})
+
+    if services_data.get("NetworkManager") != "active":
+        checks.append({"name": "NetworkManager service", "state": "error",
+                       "detail": services_data.get("NetworkManager", "inactive")})
+    if services_data.get("wpa_supplicant") not in ("active", "inactive"):
+        checks.append({"name": "wpa_supplicant", "state": "warning",
+                       "detail": services_data["wpa_supplicant"]})
+    elif not util.which("wpa_supplicant"):
+        checks.append({"name": "wpa_supplicant", "state": "error",
+                       "detail": "wpasupplicant is not installed"})
+
+    if wifi_devices:
+        for d in wifi_devices:
+            if d["state"] == "unavailable":
+                checks.append({"name": f"Wi-Fi {d['device']}", "state": "error",
+                               "detail": "NetworkManager reports unavailable; check rfkill, firmware and wpa_supplicant"})
+            elif d["state"] != "connected":
+                checks.append({"name": f"Wi-Fi {d['device']}", "state": "warning",
+                               "detail": d["state"]})
+            else:
+                checks.append({"name": f"Wi-Fi {d['device']}", "state": "ok",
+                               "detail": d["connection"] or "connected"})
+    else:
+        checks.append({"name": "Wi-Fi hardware", "state": "unavailable",
+                       "detail": "No Wi-Fi interface was enumerated"})
+
+    if not wifi_devices and not eth_devices:
+        checks.append({"name": "Ethernet hardware", "state": "unavailable",
+                       "detail": "No Ethernet interface was enumerated"})
+
+    for r in rfkill:
+        if r.get("soft") or r.get("hard"):
+            checks.append({"name": "rfkill", "state": "error",
+                           "detail": f"{r.get('name', 'radio')} is blocked"})
+
+    if not dns_servers():
+        checks.append({"name": "DNS", "state": "warning", "detail": "No nameserver in /etc/resolv.conf"})
+
+    return {"status": status_data, "devices": devices, "services": services_data,
+            "rfkill": rfkill, "checks": checks}

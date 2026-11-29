@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "lib"))
 for app in ("welcome-center", "software-center", "system-manager",
             "update-manager", "gaming-center", "control-center",
             "laptop-manager", "hardware-center", "driver-fetcher", "performance-tuner",
-            "network-manager", "backup", "recovery", "system-cleaner"):
+            "network-manager", "backup", "recovery", "system-cleaner", "theme-manager", "accounts"):
     sys.path.insert(0, str(ROOT / "applications" / app))
 
 import pytest

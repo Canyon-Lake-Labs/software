@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Accounts
+Comment=Manage local users, passwords, administrators, and sign-in
+Exec=aureon-accounts
+Icon=aureon-accounts
+Terminal=false
+Categories=System;Settings;
+Keywords=account;user;password;administrator;login;autologin;
+StartupNotify=true

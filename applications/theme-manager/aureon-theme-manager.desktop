@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Theme Manager
+Comment=Choose and customise the Delfino desktop experience
+Exec=aureon-theme-manager
+Icon=aureon-themes
+Terminal=false
+Categories=Settings;DesktopSettings;Qt;
+Keywords=theme;desktop;appearance;taskbar;start menu;icons;cursor;wallpaper;
+StartupNotify=true

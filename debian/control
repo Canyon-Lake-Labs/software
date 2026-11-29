@@ -66,7 +66,7 @@ Architecture: all
 Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
  python3-pyside6.qtwidgets, ${misc:Depends}
 Recommends: aureon-laptop-manager, aureon-hardware-center, aureon-network-manager,
- aureon-backup, aureon-recovery, aureon-system-cleaner
+ aureon-backup, aureon-recovery, aureon-system-cleaner, aureon-theme-manager, aureon-accounts
 Description: Aureon Control Center
  Central status and settings hub for the Aureon desktop. Shows the active
  installation profile, security state, power state, and links to every
@@ -154,6 +154,40 @@ Description: Aureon System Cleaner
  downloads, user cache, trash, browser/shader caches, APT archives, and the
  system journal. It never deletes documents, settings, snapshots, or
  arbitrary paths.
+
+Package: aureon-accounts
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, python3-dbus, accountsservice, openssl,
+ ${misc:Depends}
+Description: Aureon Accounts
+ Create and manage local users through AccountsService and PolicyKit. Supports
+ administrator/standard accounts, display names, passwords, automatic login,
+ and account removal. Passwords are hashed before they reach AccountsService and
+ are never stored in application configuration.
+
+Package: aureon-theme-manager
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, kde-cli-tools,
+ plasma-workspace, aureon-themes,
+ ${misc:Depends}
+Recommends: breeze, breeze-cursor-theme
+Description: Aureon Theme Manager
+ Graphical manager for the Delfino desktop experiences: previews, dependency
+ checks, asynchronous apply with real tool output, restore previous state,
+ reset to default, and safe theme import and export. Uses only supported
+ KDE Plasma tools and the plasmashell scripting interface.
+
+Package: aureon-themes
+Architecture: all
+Depends: ${misc:Depends}
+Recommends: aureon-theme-manager
+Description: Aureon Delfino theme catalog
+ Eight original Plasma 6 desktop experiences (Luna, Aero, Metro, Fluent,
+ Ubuntu-inspired GNOME, Unity and Classic, and native KDE) with colour
+ schemes, Plasma styles, sounds, wallpapers, previews and panel layouts.
+ Contains only original Aureon artwork.
 
 Package: aureon-terminal
 Architecture: all
