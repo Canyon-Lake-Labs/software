@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -134,6 +135,15 @@ def main(argv: list[str]) -> int:
         if len(args) != 1 or not APP_ID_RE.match(args[0]):
             fail("flatpak-remove requires a valid APP_ID")
         return run(["flatpak", "uninstall", "--system", "-y", args[0]])
+
+    if action == "wifi-repair":
+        if args:
+            fail("wifi-repair takes no arguments")
+        if shutil.which("rfkill"):
+            code = run(["rfkill", "unblock", "wifi"])
+            if code != 0:
+                return code
+        return run(["nmcli", "radio", "wifi", "on"])
 
     if action in ("service-start", "service-stop", "service-restart",
                   "service-enable", "service-disable"):

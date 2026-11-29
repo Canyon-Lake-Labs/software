@@ -1,3 +1,11 @@
+aureon-software (1.3.1~beta2) unstable; urgency=medium
+
+  * Aureon 1.3.1 Delfino beta 2: expanded Wi-Fi/Ethernet/Bluetooth firmware,
+    explicit Wi-Fi repair through the fixed helper, firmware diagnostics,
+    VPN integration packages, and the beta2 release metadata.
+
+ -- Canyon Lake Labs <support@canyonlakelabs.com>  Sun, 29 Nov 2026 14:00:00 +0000
+
 aureon-software (1.3.1~beta1) unstable; urgency=medium
 
   * Aureon 1.3.1 Delfino beta 1: real QEMU theme screenshots, verification

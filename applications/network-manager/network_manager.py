@@ -141,9 +141,26 @@ class NetworkManager(QMainWindow):
         dns = qt.button("Ping DNS name")
         dns.clicked.connect(lambda: self.run_ping("canyonlakelabs.com"))
         row.addWidget(dns)
+        repair = qt.button("Repair Wi-Fi")
+        repair.clicked.connect(self.repair_wifi)
+        row.addWidget(repair)
         row.addStretch(1)
         lay.addLayout(row)
         return page
+
+    def repair_wifi(self):
+        if not qt.confirm(self, "Repair Wi-Fi",
+                          "Clear a soft rfkill block and ask NetworkManager to enable Wi-Fi?\n\n"
+                          "This does not change passwords or security settings."):
+            return
+
+        def done(code, text):
+            self.diag.setPlainText(text or "Wi-Fi repair finished.")
+            self.load_status()
+            self.load_interfaces()
+            self.load_wifi()
+
+        qt.show_output(self, "Repairing Wi-Fi", network.repair_wifi, done)
 
     def load_status(self):
         try:

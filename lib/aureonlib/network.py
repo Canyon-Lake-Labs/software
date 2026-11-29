@@ -177,6 +177,12 @@ def dns_servers() -> list[str]:
     return servers
 
 
+def repair_wifi() -> tuple[int, str]:
+    """Explicitly clear a soft rfkill block and ask NetworkManager to enable Wi-Fi."""
+    code, out, err = util.run_privileged([HELPER, "wifi-repair"], timeout=60)
+    return code, (out + err).strip() or "Wi-Fi repair completed."
+
+
 def restart() -> tuple[int, str]:
     code, out, err = util.run(util.privileged_command(
         [HELPER, "service-restart", "NetworkManager"]), timeout=90)
@@ -229,11 +235,32 @@ def rfkill_state() -> list[dict]:
     return result
 
 
+def iw_devices() -> str:
+    tool = util.which("iw") or "iw"
+    code, out, err = util.run([tool, "dev"], timeout=10)
+    return (out + err).strip() if code == 0 else ""
+
+
+def firmware_errors() -> list[str]:
+    code, out, _ = util.run(["dmesg", "--ctime"], timeout=10)
+    if code != 0:
+        return []
+    result = []
+    for line in out.splitlines():
+        low = line.lower()
+        if any(word in low for word in ("firmware", "iwlwifi", "brcmfmac", "ath10k", "rtw88", "mt76")):
+            if any(word in low for word in ("error", "failed", "missing", "-2", "timeout")):
+                result.append(line.strip())
+    return result[-20:]
+
+
 def diagnose() -> dict:
     status_data = status()
     devices = device_states()
     services_data = service_state()
     rfkill = rfkill_state()
+    iw = iw_devices()
+    firmware = firmware_errors()
     checks = []
     wifi_devices = [d for d in devices if d["type"] == "wifi"]
     eth_devices = [d for d in devices if d["type"] == "ethernet"]
@@ -248,18 +275,27 @@ def diagnose() -> dict:
     if services_data.get("NetworkManager") != "active":
         checks.append({"name": "NetworkManager service", "state": "error",
                        "detail": services_data.get("NetworkManager", "inactive")})
-    if services_data.get("wpa_supplicant") not in ("active", "inactive"):
-        checks.append({"name": "wpa_supplicant", "state": "warning",
-                       "detail": services_data["wpa_supplicant"]})
-    elif not util.which("wpa_supplicant"):
+    if not util.which("wpa_supplicant"):
         checks.append({"name": "wpa_supplicant", "state": "error",
                        "detail": "wpasupplicant is not installed"})
+    elif services_data.get("wpa_supplicant") == "active":
+        checks.append({"name": "wpa_supplicant", "state": "ok", "detail": "active"})
+    else:
+        checks.append({"name": "wpa_supplicant", "state": "ok",
+                       "detail": "installed; NetworkManager owns it over D-Bus (service inactive is normal)"})
 
     if wifi_devices:
         for d in wifi_devices:
             if d["state"] == "unavailable":
-                checks.append({"name": f"Wi-Fi {d['device']}", "state": "error",
-                               "detail": "NetworkManager reports unavailable; check rfkill, firmware and wpa_supplicant"})
+                reasons = []
+                if any(x.get("soft") or x.get("hard") for x in rfkill):
+                    reasons.append("rfkill is blocking a radio")
+                if not util.which("wpa_supplicant"):
+                    reasons.append("wpasupplicant is missing")
+                if firmware:
+                    reasons.append("kernel firmware errors are present")
+                detail = "; ".join(reasons) or "no rfkill/firmware error was detected; inspect iwlwifi/NetworkManager logs"
+                checks.append({"name": f"Wi-Fi {d['device']}", "state": "error", "detail": detail})
             elif d["state"] != "connected":
                 checks.append({"name": f"Wi-Fi {d['device']}", "state": "warning",
                                "detail": d["state"]})
@@ -279,8 +315,14 @@ def diagnose() -> dict:
             checks.append({"name": "rfkill", "state": "error",
                            "detail": f"{r.get('name', 'radio')} is blocked"})
 
+    if firmware:
+        checks.append({"name": "Wireless firmware", "state": "warning",
+                       "detail": " | ".join(firmware[-2:])})
+    if not iw:
+        checks.append({"name": "iw inventory", "state": "warning",
+                       "detail": "`iw dev` returned no interface inventory"})
     if not dns_servers():
         checks.append({"name": "DNS", "state": "warning", "detail": "No nameserver in /etc/resolv.conf"})
 
     return {"status": status_data, "devices": devices, "services": services_data,
-            "rfkill": rfkill, "checks": checks}
+            "rfkill": rfkill, "firmware_errors": firmware, "iw": iw, "checks": checks}

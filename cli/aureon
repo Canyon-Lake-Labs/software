@@ -458,6 +458,13 @@ def cmd_repos(_args) -> int:
 
 
 def cmd_network(args) -> int:
+    if args.action == "repair":
+        heading("Wi-Fi repair")
+        print("This clears a soft rfkill block and asks NetworkManager to enable Wi-Fi.")
+        print("It does not change network credentials or security settings.")
+        code, msg = network.repair_wifi()
+        print(msg)
+        return code
     if args.action == "diagnose":
         report = network.diagnose()
         heading("Network diagnostics")
@@ -466,6 +473,11 @@ def cmd_network(args) -> int:
             mark = c("PASS", "green") if check["state"] == "ok" else (
                 c("WARN", "gold") if check["state"] == "warning" else c("FAIL", "red"))
             print(f"  {mark} {check['name']:<24} {check['detail']}")
+        if report.get("firmware_errors"):
+            print()
+            print(c("Kernel firmware errors:", "gold"))
+            for line in report["firmware_errors"][-8:]:
+                print(f"  {line}")
         print()
         return 0 if not any(x["state"] == "error" for x in report["checks"]) else 1
     if args.action == "status":
@@ -618,7 +630,7 @@ def main(argv=None) -> int:
     p.add_argument("value", nargs="?")
 
     p = sub.add_parser("network", help="network status and diagnostics")
-    p.add_argument("action", nargs="?", default="status", choices=["status", "diagnose"])
+    p.add_argument("action", nargs="?", default="status", choices=["status", "diagnose", "repair"])
 
     p = sub.add_parser("audio", help="audio status and diagnostics")
     p.add_argument("action", nargs="?", default="status", choices=["status", "diagnose"])
