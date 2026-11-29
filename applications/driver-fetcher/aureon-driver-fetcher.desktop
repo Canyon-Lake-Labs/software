@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Aureon Driver Fetcher
+Comment=Detect hardware and install matching firmware and drivers
+Exec=aureon-driver-fetcher
+Icon=aureon-hardware
+Terminal=false
+Categories=System;HardwareSettings;
+Keywords=driver;firmware;wifi;microcode;gpu;bluetooth;
+StartupNotify=true

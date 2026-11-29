@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
 for app in ("welcome-center", "software-center", "system-manager",
             "update-manager", "gaming-center", "control-center",
-            "laptop-manager", "hardware-center", "performance-tuner",
+            "laptop-manager", "hardware-center", "driver-fetcher", "performance-tuner",
             "network-manager", "backup", "recovery", "system-cleaner"):
     sys.path.insert(0, str(ROOT / "applications" / app))
 

@@ -27,6 +27,7 @@ privilege boundary.
 | **Control Center** | `aureon-control-center` | Profile switcher, security/power/disk-encryption status, and a launcher for every Aureon tool. |
 | **Laptop Manager** | `aureon-laptop-manager` | Battery health, brightness, keyboard backlight, power profiles, Wi-Fi/Bluetooth radios, thermals, fans, and laptop diagnostics. |
 | **Hardware Center** | `aureon-hardware-center` | CPU/GPU/storage/memory inventory, live utilisation, SMART health, Vulkan/OpenGL and driver status. |
+| **Driver Fetcher** | `aureon-driver-fetcher` | Detects hardware and firmware gaps, recommends safe Debian driver/firmware packages; NVIDIA proprietary is explicit opt-in. See `docs/driver-fetcher.md`. |
 | **Performance Tuner** | `aureon-performance-tuner` | Capability-gated CPU governor, EPP, and power-profile selection with thermals and GPU monitoring; no boot-time tuning. |
 | **Network Manager** | `aureon-network-manager` | Wi-Fi scan/connect, interfaces, DNS, NetworkManager restart, and ping diagnostics. |
 | **Backup** | `aureon-backup` | User-selected folders to `.tar.zst`; verify and restore. |

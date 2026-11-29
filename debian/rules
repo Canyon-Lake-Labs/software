@@ -73,6 +73,11 @@ override_dh_auto_install:
 	install -Dm755 applications/hardware-center/aureon-hardware-center debian/aureon-hardware-center/usr/bin/aureon-hardware-center
 	install -Dm644 applications/hardware-center/aureon-hardware-center.desktop debian/aureon-hardware-center/usr/share/applications/aureon-hardware-center.desktop
 
+	install -d debian/aureon-driver-fetcher/usr/share/aureon/applications
+	install -m644 applications/driver-fetcher/driver_fetcher.py debian/aureon-driver-fetcher/usr/share/aureon/applications/
+	install -Dm755 applications/driver-fetcher/aureon-driver-fetcher debian/aureon-driver-fetcher/usr/bin/aureon-driver-fetcher
+	install -Dm644 applications/driver-fetcher/aureon-driver-fetcher.desktop debian/aureon-driver-fetcher/usr/share/applications/aureon-driver-fetcher.desktop
+
 	install -d debian/aureon-performance-tuner/usr/share/aureon/applications
 	install -m644 applications/performance-tuner/performance_tuner.py debian/aureon-performance-tuner/usr/share/aureon/applications/
 	install -Dm755 applications/performance-tuner/aureon-performance-tuner debian/aureon-performance-tuner/usr/bin/aureon-performance-tuner

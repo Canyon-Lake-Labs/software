@@ -97,6 +97,17 @@ Description: Aureon Hardware Center
  utilisation. Includes SMART health views where the drive and permissions
  expose them.
 
+Package: aureon-driver-fetcher
+Architecture: all
+Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,
+ python3-pyside6.qtwidgets, pciutils, usbutils, rfkill, kmod, apt,
+ ${misc:Depends}
+Description: Aureon Driver Fetcher
+ Inspects PCI, USB, network, rfkill, kernel-module, kernel-log and package
+ state, then recommends Debian firmware, microcode and open graphics packages
+ for the hardware actually present. Installation uses the fixed Aureon helper.
+ Proprietary NVIDIA drivers are never selected automatically.
+
 Package: aureon-performance-tuner
 Architecture: all
 Depends: aureon-tools, python3-pyside6.qtcore, python3-pyside6.qtgui,

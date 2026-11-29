@@ -200,6 +200,8 @@ class ControlCenter(QMainWindow):
         cards = [
             ("Hardware Center", "CPU, GPU, storage, memory, sensors",
              ["aureon-hardware-center"]),
+            ("Driver Fetcher", "Detect hardware and install the matching firmware",
+             ["aureon-driver-fetcher"]),
             ("Laptop Manager", "Battery, brightness, power profiles, radios",
              ["aureon-laptop-manager"]),
             ("Performance Tuner", "Capability-gated CPU and power tuning",
