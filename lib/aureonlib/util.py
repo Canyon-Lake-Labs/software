@@ -42,7 +42,16 @@ def run(cmd, check: bool = False, timeout: int = 30, env=None, cwd=None):
 
 
 def which(name: str) -> str | None:
-    return shutil.which(name)
+    found = shutil.which(name)
+    if found:
+        return found
+    # GUI sessions often lack /usr/sbin and /sbin in PATH; rfkill, smartctl,
+    # ethtool and some firmware helpers live there.
+    for base in ("/usr/sbin", "/sbin", "/usr/local/sbin"):
+        cand = Path(base) / name
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    return None
 
 
 def read(path, default: str = "") -> str:
