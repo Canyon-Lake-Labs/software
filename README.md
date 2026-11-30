@@ -15,7 +15,7 @@ Laptop Manager, Hardware Center, Performance Tuner, Network Manager, Backup,
 Recovery, System Cleaner, Terminal, Welcome Center, Software Center, System
 Manager, Update Center, Gaming Center, Theme Manager, Accounts, Driver Fetcher,
 the `aureon` command line, the privileged helper they share, icons, themes,
-Debian packaging, and tests. Version 1.3.1-beta2 targets Aureon Delfino.
+Debian packaging, and tests. Version 1.3.1-beta3 targets Aureon Delfino.
 
 These are real applications, not mockups. They read live system state, call APT
 and Flatpak, write configuration, and run commands through a fixed, audited
