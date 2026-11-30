@@ -10,3 +10,10 @@ if command -v xfconf-query >/dev/null 2>&1; then
     xfconf-query -c xsettings -p /Gtk/CursorThemeName -s 'Yaru' 2>/dev/null || true
     xfconf-query -c xsettings -p /Gtk/FontName -s 'Noto Sans 10' 2>/dev/null || true
 fi
+
+WALL=/usr/share/wallpapers/aureon-delfino/contents/images/3840x2160.png
+if [ -f "$WALL" ] && command -v xfconf-query >/dev/null 2>&1; then
+    for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$'); do
+        xfconf-query -c xfce4-desktop -p "$prop" -s "$WALL" 2>/dev/null || true
+    done
+fi

@@ -38,13 +38,13 @@ SESSIONS: tuple[SessionSpec, ...] = (
         "ubuntu",
         "Ubuntu-style GNOME",
         "GNOME Shell with Ubuntu's Yaru colour, icon, shell and sound themes, "
-        "plus the Ubuntu Dock extension. An Aureon layout and wallpaper are "
-        "applied at login; Canonical does not endorse Aureon.",
+        "plus Debian's Dash to Dock extension. An Aureon layout and wallpaper "
+        "are applied at login; Canonical does not endorse Aureon.",
         "gnome-shell",
         ("gnome-shell", "gnome-session", "gnome-terminal", "nautilus",
-         "gnome-control-center", "gnome-tweaks", "gnome-shell-ubuntu-extensions",
-         "gnome-shell-extension-ubuntu-dock", "yaru-theme-gtk", "yaru-theme-icon", "yaru-theme-gnome-shell",
-         "yaru-theme-sound", "ubuntu-wallpapers"),
+         "gnome-control-center", "gnome-tweaks",
+         "gnome-shell-extension-dashtodock", "yaru-theme-gtk", "yaru-theme-icon",
+         "yaru-theme-gnome-shell", "yaru-theme-sound"),
     ),
 )
 

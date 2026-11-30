@@ -5,6 +5,8 @@ def test_session_catalog_is_fixed_and_plasma_is_not_removed():
     assert {s.key for s in sessions.SESSIONS} == {"xfce", "ubuntu"}
     assert "xfce4-session" in sessions.get("xfce").packages
     assert "gnome-shell" in sessions.get("ubuntu").packages
+    assert "gnome-shell-extension-dashtodock" in sessions.get("ubuntu").packages
+    assert "ubuntu-wallpapers" not in sessions.get("ubuntu").packages
     assert all("plasma" not in p for s in sessions.SESSIONS for p in s.packages)
     assert all("sddm" not in p for s in sessions.SESSIONS for p in s.packages)
 

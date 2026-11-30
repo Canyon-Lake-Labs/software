@@ -1,2 +1,9 @@
 #!/bin/sh
+# SPDX-License-Identifier: LicenseRef-CLL-2.0
+# Copyright (c) 2026 Canyon Lake Labs
+# The network panel is a lightweight QtWidgets app. Use software OpenGL so it
+# stays stable on VMs, remote VNC sessions, and systems without a usable EGL
+# driver; it does not need GPU acceleration.
+QT_OPENGL=software
+export QT_OPENGL
 exec python3 /usr/share/aureon/applications/network_manager.py "$@"

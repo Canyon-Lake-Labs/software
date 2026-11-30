@@ -36,10 +36,8 @@ SESSION_PACKAGES = {
              "xfce4-settings", "thunar", "yaru-theme-gtk", "yaru-theme-icon"],
     "ubuntu": ["gnome-shell", "gnome-session", "gnome-terminal", "nautilus",
                "gnome-control-center", "gnome-tweaks",
-               "gnome-shell-ubuntu-extensions", "gnome-shell-extension-ubuntu-dock",
-               "yaru-theme-gtk",
-               "yaru-theme-icon", "yaru-theme-gnome-shell", "yaru-theme-sound",
-               "ubuntu-wallpapers"],
+               "gnome-shell-extension-dashtodock", "yaru-theme-gtk",
+               "yaru-theme-icon", "yaru-theme-gnome-shell", "yaru-theme-sound"],
 }
 ENV = dict(os.environ, DEBIAN_FRONTEND="noninteractive", LC_ALL="C.UTF-8")
 
@@ -122,9 +120,13 @@ def main(argv: list[str]) -> int:
             fail("steam-install takes no arguments")
         # Steam needs 32-bit libraries. Enabling i386 is safe and reversible.
         run(["dpkg", "--add-architecture", "i386"])
+        # The optional Aureon CDN may be unavailable while Debian mirrors are
+        # fine. Do not let that stop a package that is already in the Debian
+        # index; the install command below is the authoritative failure.
         code = run(["apt-get", "update"])
         if code != 0:
-            return code
+            print("aureon-helper: apt update had errors; trying the Debian install anyway",
+                  file=sys.stderr)
         return run(["apt-get", "install", "-y", "steam-installer"])
 
     if action == "desktop-session-install":
@@ -135,7 +137,8 @@ def main(argv: list[str]) -> int:
         # recommends so GNOME cannot pull in GDM and change the login manager.
         code = run(["apt-get", "update"])
         if code != 0:
-            return code
+            print("aureon-helper: apt update had errors; trying the Debian install anyway",
+                  file=sys.stderr)
         return run(["apt-get", "install", "-y", "--no-install-recommends",
                     *SESSION_PACKAGES[args[0]]])
 
